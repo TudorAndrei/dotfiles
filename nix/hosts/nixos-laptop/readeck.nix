@@ -22,7 +22,7 @@
       READECK_ALLOWED_HOSTS = "readeck.tudorandrei.xyz";
       READECK_USE_X_FORWARDED = "true";
     };
-    unitConfig.ConditionPathExists = "/etc/readeck/secret.env";
+    unitConfig.ConditionPathExists = [ "/etc/readeck/secret.env" ];
   };
 
   services.cloudflared.tunnels."9721dbe1-13f0-4ed5-8015-8f53506d2b43".ingress."readeck.tudorandrei.xyz" =

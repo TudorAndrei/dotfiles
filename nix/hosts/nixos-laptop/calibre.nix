@@ -80,12 +80,12 @@ in
     podman-calibre-web-automated = {
       wants = [ "tailscaled.service" ];
       after = [ "tailscaled.service" ];
-      unitConfig.ConditionPathExists = "/etc/cwa/hardcover.env";
+      unitConfig.ConditionPathExists = [ "/etc/cwa/hardcover.env" ];
     };
     podman-shelfmark = {
       wants = [ "tailscaled.service" ];
       after = [ "tailscaled.service" ];
-      unitConfig.ConditionPathExists = "/etc/cwa/hardcover.env";
+      unitConfig.ConditionPathExists = [ "/etc/cwa/hardcover.env" ];
     };
   };
 
