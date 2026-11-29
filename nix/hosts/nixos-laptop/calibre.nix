@@ -36,7 +36,7 @@ in
           INGEST_DIR = "/cwa-book-ingest";
           AUTH_METHOD = "cwa";
           CWA_DB_PATH = "/auth/app.db";
-          CALIBRE_WEB_URL = "http://${tailnetIp}:8089";
+          CALIBRE_WEB_URL = "https://calibre.tudorandrei.xyz";
           USE_CF_BYPASS = "true";
           SESSION_COOKIE_SECURE = "false";
           HARDCOVER_ENABLED = "true";
@@ -50,6 +50,15 @@ in
         ports = [ "${tailnetIp}:8090:8084" ];
         dependsOn = [ "calibre-web-automated" ];
       };
+    };
+  };
+
+  services.cloudflared = {
+    enable = true;
+    tunnels."9721dbe1-13f0-4ed5-8015-8f53506d2b43" = {
+      credentialsFile = "/etc/cloudflared/nixos-laptop.json";
+      ingress."calibre.tudorandrei.xyz" = "http://${tailnetIp}:8089";
+      default = "http_status:404";
     };
   };
 
