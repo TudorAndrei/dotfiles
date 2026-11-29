@@ -1,22 +1,76 @@
 _:
+let
+  root = "/var/lib/cwa";
+  tailnetIp = "100.121.29.45";
+  ids = {
+    PUID = "1000";
+    PGID = "100";
+    TZ = "UTC";
+  };
+in
 {
-  services.calibre-web = {
-    enable = true;
-    listen = {
-      ip = "0.0.0.0";
-      port = 8089;
-    };
-    openFirewall = false;
-    options = {
-      calibreLibrary = "/var/lib/calibre-web/library";
-      enableBookUploading = true;
-      enableBookConversion = true;
-      enableKepubify = true;
+  virtualisation.podman.enable = true;
+
+  virtualisation.oci-containers = {
+    backend = "podman";
+    containers = {
+      calibre-web-automated = {
+        image = "docker.io/crocodilestick/calibre-web-automated:latest";
+        pull = "newer";
+        environment = ids;
+        environmentFiles = [ "/etc/cwa/hardcover.env" ];
+        volumes = [
+          "${root}/config:/config"
+          "${root}/ingest:/cwa-book-ingest"
+          "${root}/library:/calibre-library"
+        ];
+        ports = [ "${tailnetIp}:8089:8083" ];
+      };
+      shelfmark = {
+        image = "ghcr.io/calibrain/shelfmark:latest";
+        pull = "newer";
+        environment = ids // {
+          FLASK_PORT = "8084";
+          FLASK_DEBUG = "false";
+          BOOK_LANGUAGE = "en";
+          INGEST_DIR = "/cwa-book-ingest";
+          AUTH_METHOD = "cwa";
+          CWA_DB_PATH = "/auth/app.db";
+          CALIBRE_WEB_URL = "http://${tailnetIp}:8089";
+          USE_CF_BYPASS = "true";
+          SESSION_COOKIE_SECURE = "false";
+          HARDCOVER_ENABLED = "true";
+        };
+        environmentFiles = [ "/etc/cwa/hardcover.env" ];
+        volumes = [
+          "${root}/shelfmark:/config"
+          "${root}/config:/auth:ro"
+          "${root}/ingest:/cwa-book-ingest"
+        ];
+        ports = [ "${tailnetIp}:8090:8084" ];
+        dependsOn = [ "calibre-web-automated" ];
+      };
     };
   };
 
-  systemd.services.calibre-web = {
-    wants = [ "tailscaled.service" ];
-    after = [ "tailscaled.service" ];
+  systemd.services = {
+    podman-calibre-web-automated = {
+      wants = [ "tailscaled.service" ];
+      after = [ "tailscaled.service" ];
+      unitConfig.ConditionPathExists = "/etc/cwa/hardcover.env";
+    };
+    podman-shelfmark = {
+      wants = [ "tailscaled.service" ];
+      after = [ "tailscaled.service" ];
+      unitConfig.ConditionPathExists = "/etc/cwa/hardcover.env";
+    };
+  };
+
+  systemd.tmpfiles.settings.cwaDirs = {
+    "${root}".d = { mode = "0755"; user = "tudor"; group = "users"; };
+    "${root}/config".d = { mode = "0755"; user = "tudor"; group = "users"; };
+    "${root}/ingest".d = { mode = "0775"; user = "tudor"; group = "users"; };
+    "${root}/library".d = { mode = "0755"; user = "tudor"; group = "users"; };
+    "${root}/shelfmark".d = { mode = "0755"; user = "tudor"; group = "users"; };
   };
 }
