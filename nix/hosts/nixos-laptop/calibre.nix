@@ -23,6 +23,7 @@ in
           "${root}/config:/config"
           "${root}/ingest:/cwa-book-ingest"
           "${root}/library:/calibre-library"
+          "/etc/cwa/custom-cont-init.d:/custom-cont-init.d:ro"
         ];
         ports = [ "${tailnetIp}:8089:8083" ];
       };
@@ -60,6 +61,17 @@ in
       ingress."calibre.tudorandrei.xyz" = "http://${tailnetIp}:8089";
       default = "http_status:404";
     };
+  };
+
+  environment.etc."cwa/custom-cont-init.d/10-ingest-formats" = {
+    mode = "0755";
+    text = ''
+      #!/bin/bash
+      run=/etc/s6-overlay/s6-rc.d/cwa-ingest-service/run
+      if ! grep -q "^SUPPORTED_EXT_REGEX=.*djvu" "$run"; then
+        sed -i "s/^SUPPORTED_EXT_REGEX='(epub|/SUPPORTED_EXT_REGEX='(djvu|chm|azw4|epub|/" "$run"
+      fi
+    '';
   };
 
   systemd.services = {
