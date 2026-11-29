@@ -127,6 +127,13 @@ in
             };
           }
           {
+            Calibre = {
+              icon = "calibre-web.png";
+              href = "http://${tailnetHost}:8089/";
+              siteMonitor = "http://127.0.0.1:8089/";
+            };
+          }
+          {
             "Music Assistant" = {
               icon = "music-assistant.png";
               description = "100.121.29.45:8095";
