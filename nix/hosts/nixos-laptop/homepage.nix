@@ -202,6 +202,20 @@ in
               siteMonitor = "http://127.0.0.1:3773/";
             };
           }
+          {
+            Readeck = {
+              icon = "readeck.png";
+              href = "https://readeck.tudorandrei.xyz/";
+              siteMonitor = "http://127.0.0.1:8100/api/info";
+            };
+          }
+          {
+            Radicale = {
+              icon = "radicale.png";
+              href = "https://radicale-qtcf5tycnltehcucwprnce4c.tudorandrei.xyz/.web/";
+              siteMonitor = "http://127.0.0.1:5232/.web/";
+            };
+          }
         ];
       }
     ];
