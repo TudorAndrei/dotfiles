@@ -67,10 +67,12 @@ in
     mode = "0755";
     text = ''
       #!/bin/bash
-      run=/etc/s6-overlay/s6-rc.d/cwa-ingest-service/run
-      if ! grep -q "^SUPPORTED_EXT_REGEX=.*djvu" "$run"; then
-        sed -i "s/^SUPPORTED_EXT_REGEX='(epub|/SUPPORTED_EXT_REGEX='(djvu|chm|azw4|epub|/" "$run"
-      fi
+      for run in /etc/s6-overlay/s6-rc.d/cwa-ingest-service/run /run/s6-rc*/servicedirs/cwa-ingest-service/run; do
+        [ -f "$run" ] || continue
+        if ! grep -q "^SUPPORTED_EXT_REGEX=.*djvu" "$run"; then
+          sed -i "s/^SUPPORTED_EXT_REGEX='(epub|/SUPPORTED_EXT_REGEX='(djvu|chm|azw4|epub|/" "$run"
+        fi
+      done
     '';
   };
 
