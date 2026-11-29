@@ -18,6 +18,10 @@ The TV is in Developer Mode. It is not rooted.
 | --- | --- | --- |
 | Homebrew Channel | `org.webosbrew.hbchannel` | [webosbrew/webos-homebrew-channel](https://github.com/webosbrew/webos-homebrew-channel) |
 | Origin (Better Stremio fork) | `io.github.betterstremio.origin` | [betterstremio/origin](https://github.com/betterstremio/origin) |
+| Nuvio TV | `space.nuvio.webos` | [NuvioMedia/NuvioTVSmart](https://github.com/NuvioMedia/NuvioTVSmart) |
+
+Homebrew Channel repository for Nuvio TV:
+`https://raw.githubusercontent.com/NuvioMedia/NuvioTVWebOS/main/webosbrew/apps.json`.
 
 Homebrew Channel repository for Origin:
 `https://betterstremio.github.io/webos/apps.json`.
