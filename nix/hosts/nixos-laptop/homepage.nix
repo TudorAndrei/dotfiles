@@ -47,6 +47,18 @@ in
       {
         PC = [
           {
+            PC = {
+              icon = "mdi-desktop-tower";
+              description = "Sleep and wake";
+              widget = {
+                type = "iframe";
+                name = "pc-power";
+                src = "http://${tailnetHost}:${toString pcSwitchesPort}/pc";
+                classes = "h-24";
+              };
+            };
+          }
+          {
             ComfyUI = {
               icon = "comfyui.png";
               description = "Runs on the PC in WSL";
@@ -55,7 +67,7 @@ in
                 type = "iframe";
                 name = "pc-switches";
                 src = "http://${tailnetHost}:${toString pcSwitchesPort}/";
-                classes = "h-40";
+                classes = "h-24";
               };
             };
           }
@@ -230,7 +242,6 @@ in
         }
       }
       handle_errors {
-        rewrite * /
         reverse_proxy 127.0.0.1:${toString pcWakePort}
       }
     '';

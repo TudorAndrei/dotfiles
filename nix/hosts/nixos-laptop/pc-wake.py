@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Show the offline PC card for Homepage and wake the PC with a magic packet."""
+"""Show the offline PC cards for Homepage and wake the PC with a magic packet."""
 
 import socket
 import sys
@@ -9,7 +9,7 @@ PORT = int(sys.argv[1])
 MAC = bytes.fromhex(sys.argv[2].replace(":", "").replace("-", ""))
 TARGETS = sys.argv[3:]
 
-PAGE = """<!doctype html>
+HEAD = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -30,7 +30,17 @@ PAGE = """<!doctype html>
 </style>
 </head>
 <body>
-<div class="row">
+"""
+
+OFFLINE_PAGE = (HEAD + """<div class="row">
+  <span class="dot"></span>
+  <span class="name">The PC is offline.</span>
+</div>
+</body>
+</html>
+""").encode()
+
+PAGE = (HEAD + """<div class="row">
   <span class="dot"></span>
   <span class="name" id="text">The PC is offline.</span>
   <button id="wake">Wake</button>
@@ -53,7 +63,7 @@ button.onclick = async () => {
 </script>
 </body>
 </html>
-""".encode()
+""").encode()
 
 
 def wake():
@@ -75,7 +85,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        self.reply(200, PAGE, "text/html; charset=utf-8")
+        page = PAGE if self.path == "/pc" else OFFLINE_PAGE
+        self.reply(200, page, "text/html; charset=utf-8")
 
     def do_POST(self):
         if self.path != "/wake":
