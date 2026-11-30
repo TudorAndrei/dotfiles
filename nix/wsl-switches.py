@@ -13,7 +13,7 @@ SLEEP = (
     "[System.Windows.Forms.Application]::SetSuspendState('Suspend', $false, $false)"
 )
 
-PAGE = """<!doctype html>
+HEAD = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -38,34 +38,15 @@ PAGE = """<!doctype html>
 </style>
 </head>
 <body>
-<div id="rows"></div>
-<div class="row">
-  <span class="dot active"></span>
-  <span class="name">PC</span>
-  <span class="state">awake</span>
-  <button id="sleep">Sleep</button>
-</div>
+"""
+
+PAGE = (HEAD + """<div id="rows"></div>
 <div id="gpu"></div>
 <div id="error"></div>
 <script>
 const rows = document.getElementById("rows");
 const gpu = document.getElementById("gpu");
 const error = document.getElementById("error");
-const sleepButton = document.getElementById("sleep");
-
-sleepButton.onclick = async () => {
-  if (!confirm("Put the PC to sleep?")) return;
-  sleepButton.disabled = true;
-  try {
-    const response = await fetch("/sleep", { method: "POST", headers: { "X-Switch": "1" } });
-    if (!response.ok) throw new Error(await response.text());
-    error.textContent = "The PC goes to sleep.";
-  } catch (problem) {
-    error.textContent = String(problem.message || problem).trim();
-    sleepButton.disabled = false;
-  }
-};
-
 function render(data) {
   rows.replaceChildren(...Object.entries(data.units).map(([unit, state]) => {
     const on = state === "active" || state === "activating";
@@ -118,7 +99,35 @@ setInterval(refresh, 5000);
 </script>
 </body>
 </html>
-""".encode()
+""").encode()
+
+PC_PAGE = (HEAD + """<div class="row">
+  <span class="dot active"></span>
+  <span class="name">PC</span>
+  <span class="state">awake</span>
+  <button id="sleep">Sleep</button>
+</div>
+<div id="error"></div>
+<script>
+const error = document.getElementById("error");
+const sleepButton = document.getElementById("sleep");
+
+sleepButton.onclick = async () => {
+  if (!confirm("Put the PC to sleep?")) return;
+  sleepButton.disabled = true;
+  try {
+    const response = await fetch("/sleep", { method: "POST", headers: { "X-Switch": "1" } });
+    if (!response.ok) throw new Error(await response.text());
+    error.textContent = "The PC goes to sleep.";
+  } catch (problem) {
+    error.textContent = String(problem.message || problem).trim();
+    sleepButton.disabled = false;
+  }
+};
+</script>
+</body>
+</html>
+""").encode()
 
 
 def unit_state(unit):
@@ -167,6 +176,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             self.reply(200, PAGE, "text/html; charset=utf-8")
+        elif self.path == "/pc":
+            self.reply(200, PC_PAGE, "text/html; charset=utf-8")
         elif self.path == "/status":
             self.reply_status()
         else:
