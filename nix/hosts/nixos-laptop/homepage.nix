@@ -4,13 +4,8 @@ let
   pcHost = "100.70.0.10";
   poolMetricsPort = 8186;
   pcSwitchesPort = 8187;
-  pcOffline = builtins.replaceStrings [ "\n" ] [ "" ] ''
-    <!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="30">
-    <body style="margin:0;padding:8px;color:#9ca3af;font:15px system-ui,sans-serif">
-    <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:6px;background:rgba(255,255,255,.06)">
-    <span style="width:12px;height:12px;border-radius:50%;background:#6b7280;flex:none"></span>
-    The PC is offline.</div>
-  '';
+  pcWakePort = 8189;
+  pcMac = "3c:58:c2:fd:77:80";
 in
 {
   services.homepage-dashboard = {
@@ -60,7 +55,7 @@ in
                 type = "iframe";
                 name = "pc-switches";
                 src = "http://${tailnetHost}:${toString pcSwitchesPort}/";
-                classes = "h-24";
+                classes = "h-40";
               };
             };
           }
@@ -224,16 +219,36 @@ in
   services.caddy.virtualHosts."http://:${toString pcSwitchesPort}" = {
     logFormat = null;
     extraConfig = ''
-      reverse_proxy ${pcHost}:${toString pcSwitchesPort} {
-        transport http {
-          dial_timeout 3s
+      handle /wake {
+        reverse_proxy 127.0.0.1:${toString pcWakePort}
+      }
+      handle {
+        reverse_proxy ${pcHost}:${toString pcSwitchesPort} {
+          transport http {
+            dial_timeout 3s
+          }
         }
       }
       handle_errors {
-        header Content-Type "text/html; charset=utf-8"
-        respond `${pcOffline}` 502
+        rewrite * /
+        reverse_proxy 127.0.0.1:${toString pcWakePort}
       }
     '';
+  };
+
+  systemd.services.pc-wake = {
+    description = "Wake the PC from Homepage";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.python3}/bin/python3 ${./pc-wake.py} ${toString pcWakePort} ${pcMac} 192.168.0.255 192.168.0.86";
+      Restart = "on-failure";
+      DynamicUser = true;
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      PrivateTmp = true;
+      RestrictAddressFamilies = [ "AF_INET" ];
+    };
   };
 
   # The firewall opens this listener only on tailscale0. The public Caddy site has no route.
