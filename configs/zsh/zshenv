@@ -1,1 +1,2 @@
+[[ -e /etc/NIXOS || ! -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]] || source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 [[ -e /etc/NIXOS ]] || export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims:$PATH"
