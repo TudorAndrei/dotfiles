@@ -6,8 +6,12 @@ import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-HOST, PORT, NVIDIA_SMI = sys.argv[1], int(sys.argv[2]), sys.argv[3]
-UNITS = sys.argv[4:]
+HOST, PORT, NVIDIA_SMI, POWERSHELL = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
+UNITS = sys.argv[5:]
+SLEEP = (
+    "Start-Sleep -Seconds 2; Add-Type -AssemblyName System.Windows.Forms; "
+    "[System.Windows.Forms.Application]::SetSuspendState('Suspend', $false, $false)"
+)
 
 PAGE = """<!doctype html>
 <html lang="en">
@@ -35,12 +39,32 @@ PAGE = """<!doctype html>
 </head>
 <body>
 <div id="rows"></div>
+<div class="row">
+  <span class="dot active"></span>
+  <span class="name">PC</span>
+  <span class="state">awake</span>
+  <button id="sleep">Sleep</button>
+</div>
 <div id="gpu"></div>
 <div id="error"></div>
 <script>
 const rows = document.getElementById("rows");
 const gpu = document.getElementById("gpu");
 const error = document.getElementById("error");
+const sleepButton = document.getElementById("sleep");
+
+sleepButton.onclick = async () => {
+  if (!confirm("Put the PC to sleep?")) return;
+  sleepButton.disabled = true;
+  try {
+    const response = await fetch("/sleep", { method: "POST", headers: { "X-Switch": "1" } });
+    if (!response.ok) throw new Error(await response.text());
+    error.textContent = "The PC goes to sleep.";
+  } catch (problem) {
+    error.textContent = String(problem.message || problem).trim();
+    sleepButton.disabled = false;
+  }
+};
 
 function render(data) {
   rows.replaceChildren(...Object.entries(data.units).map(([unit, state]) => {
@@ -149,6 +173,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
+        if self.path == "/sleep":
+            self.sleep()
+            return
         parts = self.path.strip("/").split("/")
         if len(parts) != 2 or parts[0] not in ("start", "stop") or parts[1] not in UNITS:
             self.send_error(404)
@@ -166,6 +193,22 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(500, detail.encode(), "text/plain; charset=utf-8")
             return
         self.reply_status()
+
+    def sleep(self):
+        if self.headers.get("X-Switch") != "1":
+            self.send_error(403, "The X-Switch header is necessary")
+            return
+        try:
+            subprocess.Popen(
+                [POWERSHELL, "-NoProfile", "-NonInteractive", "-Command", SLEEP],
+                cwd="/mnt/c", stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+        except OSError as problem:
+            self.reply(500, str(problem).encode(), "text/plain; charset=utf-8")
+            return
+        self.reply(204, b"", "text/plain")
 
     def log_message(self, *args):
         pass
