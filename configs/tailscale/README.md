@@ -11,7 +11,8 @@ If a tailnet connection fails, check this policy before you debug the server.
 |---|---|---|
 | My devices (untagged) | My devices (untagged) | all |
 | My devices (untagged) | `tag:home-server` (nixos-laptop, `100.121.29.45`) | TCP 22, 2283, 3389, 3773, 4533, 7297, 8080, 8081, 8083, 8089, 8090, 8095, 8187, 8318, 9119, 9696 |
-| `tag:home-server` | any tailnet device | none |
+| `tag:home-server` | parnaie (`100.70.0.10`) | TCP 8187 (PC switches for Homepage) |
+| `tag:home-server` | any other tailnet device | none |
 
 The grant uses the host IP, not the tag. A new port on nixos-laptop needs a
 new entry in the grant and in the `tests` block.

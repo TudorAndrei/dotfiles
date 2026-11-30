@@ -37,6 +37,11 @@
 				"tcp:7297",
 			],
 		},
+		{
+			"src": ["tag:home-server"],
+			"dst": ["parnaie"],
+			"ip":  ["tcp:8187"],
+		},
 	],
 
 	"ssh": [
@@ -89,6 +94,10 @@
 		},
 		{
 			"src": "tag:home-server",
+
+			"accept": [
+				"parnaie:8187",
+			],
 
 			"deny": [
 				"piticu:22",
