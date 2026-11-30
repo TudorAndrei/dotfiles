@@ -96,6 +96,26 @@ alias wget='curl -LO'
 alias tns='tmux new -s $(basename $PWD)'
 alias ltmux='tmux -L lazytmux -f /Users/tudor/cave/LazyTmux/lazytmux.tmux new-session -A -s lazytmux'
 
+# The Chromium sandbox in terminal-browser refuses root. As root, run it as a
+# non-root user from a copy in /opt, because that user cannot read /root.
+if [[ $EUID -eq 0 && $OSTYPE == linux* ]]; then
+    terminal-browser() {
+        local src dst=/opt/terminal-browser user=${TERMINAL_BROWSER_USER:-ubuntu}
+        if ! src=$(mise where github:zenbu-labs/terminal-browser 2>/dev/null); then
+            echo "terminal-browser: not installed, run 'mise install'" >&2
+            return 1
+        fi
+        if ! cmp -s "$src/VERSION" "$dst/VERSION"; then
+            rm -rf "$dst" && cp -a "$src" "$dst" && chmod -R o+rX "$dst" || return 1
+        fi
+        # Only root can write the AppArmor profile; a root start writes it, then stops.
+        if ! grep -qs "$dst/electron/pixel" /dev/null /etc/apparmor.d/terminal-browser-*(N); then
+            "$dst/bin/terminal-browser" "$@" >/dev/null 2>&1
+        fi
+        sudo -u "$user" -H "$dst/bin/terminal-browser" "$@"
+    }
+fi
+
 # GPU
 alias gput="python -c 'import torch;print(torch.cuda.is_available())'"
 alias gputf="python -c 'import tensorflow as tf;tf.config.list_physical_devices()'"
@@ -147,7 +167,6 @@ fi
 HISTFILE="$HOME/.local/state/zsh/history"
 HISTSIZE=10000
 SAVEHIST=10000
-
 
 if [[ "$ZSH_PROF" == "1" ]]; then
     zprof

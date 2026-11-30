@@ -1,0 +1,4 @@
+# GitHub Packages (@footprints-ai). The token comes from NPM_TOKEN; no secret in this file.
+#   export NPM_TOKEN="$(gh auth token)"   # needs the read:packages scope
+@footprints-ai:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NPM_TOKEN}

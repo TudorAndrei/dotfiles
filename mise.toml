@@ -1,6 +1,7 @@
 [tools]
 bitwarden = "latest"
 "github:simulot/immich-go" = "latest"
+"github:zenbu-labs/terminal-browser" = "latest"
 just = "latest"
 "aqua:anomalyco/opencode" = "latest"
 "npm:ctx7" = "latest"
@@ -227,7 +228,6 @@ variants = [{ os = "linux" }]
 "brew-cask:stremio" = { os = "macos" }
 "brew-cask:syncthing-app" = { os = "macos" }
 "brew-cask:tailscale-app" = { os = "macos" }
-"brew-cask:terminal-browser" = { os = "macos" }
 "brew-cask:twingate" = { os = "macos" }
 "brew-cask:vicinae" = { os = "macos" }
 "brew-cask:visual-studio-code" = { os = "macos" }
@@ -338,6 +338,7 @@ variants = [{ os = "linux" }]
 "apt:libasound2-dev" = "latest"
 "apt:libatomic1" = "latest"
 "apt:libclang-dev" = "latest"
+"apt:libgtk-3-0t64" = "latest"
 "apt:libncurses-dev" = "latest"
 "apt:libreadline-dev" = "latest"
 "apt:libssl-dev" = "latest"
