@@ -37,8 +37,17 @@ change or remove it.
 ## Developer Mode session
 
 The Developer Mode session expires. When it expires, the TV removes all
-developer apps. To keep the apps, open the Developer Mode app on the TV and
-extend the session before it expires.
+developer apps.
+
+nixos-laptop renews the session every day with the `lg-devmode-renew` timer
+(`nix/hosts/nixos-laptop/lg-devmode.nix`). The timer reads the session token
+from `/etc/lg-devmode/token`. The token is in
+`/var/luna/preferences/devmode_enabled` on the TV. When you enable Developer
+Mode again, the token changes, so copy the new token to nixos-laptop.
+
+```sh
+journalctl -u lg-devmode-renew -n 5   # last renewal and time left
+```
 
 ## Tools
 
