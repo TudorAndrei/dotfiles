@@ -22,4 +22,11 @@ if (-not (Get-NetFirewallHyperVRule -Name "rex-wsl" -ErrorAction SilentlyContinu
         -RemoteAddresses 100.70.0.11, 100.121.29.45 -Action Allow | Out-Null
 }
 
-Write-Output "Windows side applied: Rex Server and the rex-wsl Hyper-V firewall rule are present."
+$user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+Register-ScheduledTask -TaskName "wsl-boot" -Force `
+    -Action (New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\wsl.exe" -Argument "-d Ubuntu --exec /bin/true") `
+    -Trigger (New-ScheduledTaskTrigger -AtStartup) `
+    -Principal (New-ScheduledTaskPrincipal -UserId $user -LogonType S4U -RunLevel Limited) `
+    -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)) | Out-Null
+
+Write-Output "Windows side applied: Rex Server, the rex-wsl Hyper-V firewall rule and the wsl-boot task are present."
