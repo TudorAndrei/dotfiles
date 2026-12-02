@@ -25,8 +25,8 @@ echo "==> Configuring Rex..."
 defaults write com.superlogical.rex Workspace.animationStyle -string off
 defaults write com.superlogical.rex Workspace.activePaneBorderTransition -string off
 defaults write com.superlogical.rex Workspace.terminalPaddingColor -string background
-defaults write com.superlogical.rex SUScheduledCheckInterval -int 86400
-defaults write com.superlogical.rex SUAutomaticallyUpdate -bool false
+defaults write com.superlogical.rex RexAppUpdateAutomation -string download
+defaults write com.superlogical.rex rex.server.automatic-restart-enabled -bool false
 
 echo ""
 echo "==> Starting noTunes at login..."
