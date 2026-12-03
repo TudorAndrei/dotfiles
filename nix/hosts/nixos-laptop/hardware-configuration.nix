@@ -20,6 +20,12 @@
     fsType = "vfat";
     options = [ "fmask=0077" "dmask=0077" ];
   };
+  fileSystems."/nix" = {
+    device = "/dev/default/nix-store";
+    fsType = "ext4";
+    neededForBoot = true;
+    options = [ "noatime" ];
+  };
   fileSystems."/home" = {
     device = "/dev/default/home-data";
     fsType = "ext4";
