@@ -10,9 +10,9 @@ if (-not (winget source list | Select-String -Quiet "^rex\s")) {
     winget source add --name rex --arg https://pkgs.superlogical.com/rex/winget --type Microsoft.Rest --explicit --accept-source-agreements
 }
 
-winget list --id Superlogical.RexServer.Snapshot --source rex --accept-source-agreements --disable-interactivity | Out-Null
+winget list --id Superlogical.RexServer --exact --source rex --accept-source-agreements --disable-interactivity | Out-Null
 if ($LASTEXITCODE -ne 0) {
-    winget install Superlogical.RexServer.Snapshot --source rex --accept-package-agreements --accept-source-agreements --disable-interactivity
+    winget install --id Superlogical.RexServer --exact --source rex --accept-package-agreements --accept-source-agreements --disable-interactivity
 }
 
 if (-not (Get-NetFirewallHyperVRule -Name "rex-wsl" -ErrorAction SilentlyContinue)) {

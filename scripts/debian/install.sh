@@ -35,7 +35,7 @@ fi
 if ! rex version >/dev/null 2>&1; then
     echo ""
     echo "==> Installing Rex..."
-    curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --channel snapshot
+    curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --channel stable
 fi
 
 if [ -d /etc/apt/apt.conf.d ] && [ ! -f /etc/apt/apt.conf.d/51unattended-upgrades-rex ]; then
