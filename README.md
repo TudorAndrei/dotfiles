@@ -69,7 +69,7 @@ Both machines use this repository at `~/dotfiles`:
 | Path | Machine and role |
 |------|------------------|
 | `nix/flake.nix`, `nix/home.nix`, `nix/packages.nix` | Ubuntu/WSL management machine: Lix, Home Manager and NH |
-| `nix/hosts/nixos-laptop/` | Headless NixOS/Lix runtime host: Incus containers and VMs, Tailscale and SSH |
+| `nix/hosts/nixos-laptop/` | Headless NixOS/Lix runtime host: host services, Tailscale and SSH |
 
 One flake at `nix/flake.nix` and one lock file manage both machines:
 
@@ -153,19 +153,16 @@ systemctl --user status comfyui
 journalctl --user -u comfyui -f
 ```
 
-Push changes to `main`, then deploy the laptop from GitHub:
+The laptop uses the system `programs.nh` with the flake at
+`/home/tudor/dotfiles/nix`. Push changes to `main`, pull them into the
+laptop clone, then deploy:
 
 ```bash
-ssh -t nixos-laptop 'sudo nixos-rebuild switch --flake github:TudorAndrei/dotfiles?dir=nix#nixos-laptop'
+ssh -t nixos-laptop 'cd ~/dotfiles && git pull && nh os switch'
 ```
 
-The laptop builds its own system and the two Incus guests, `media` and
-`cliproxy`. `nix/hosts/nixos-laptop/guests.nix` declares the guest
-profiles, volumes and port forwards in the Incus preseed. For each guest, an
-`incus-guest-<name>` unit creates the instance from `images:nixos/26.05` if
-it does not exist, copies the guest system from the host store, and switches
-it. The guest systems are `nixosConfigurations.media` and
-`nixosConfigurations.cliproxy` in `nix/guests/`.
+The laptop builds its own system. All laptop services run directly on the
+host; there are no guests.
 
 `configs/ssh/config` contains the laptop's LAN and Tailscale aliases. Each
 management machine needs its own authorized key at `~/.ssh/nixos-laptop`.
@@ -180,23 +177,44 @@ The AX1675i connects with Wi-Fi 6 at 160 MHz; it does not support Wi-Fi 7 MLO.
 SSH accepts the declared `parnaie` and `piticu.local` public keys for `tudor`;
 password authentication is disabled. Use `IdentitiesOnly=yes` and an explicit
 private key if an SSH agent offers too many identities.
-Incus owns the `default` LVM volume group on the
-remaining NVMe partition; its containers and VMs use `10.77.0.0/24` behind
-NAT. Lid-close events are ignored, sleep is disabled, and a timer requests
+Lid-close events are ignored, sleep is disabled, and a timer requests
 a clean shutdown at 5% battery while discharging.
 
 Wi-Fi credentials, SSH private keys, account passwords and Tailscale state
 stay on their respective machines. Local `.nh-backup.*` directories are
 ignored. Off-machine backups still need a destination.
 
+### Laptop storage
+
+The `default` LVM volume group on the remaining NVMe partition has one thin
+pool. The pool keeps its old name, `IncusThinPool`. It holds these thin
+volumes:
+
+| Volume | Mount point | Use |
+|--------|-------------|-----|
+| `srv-data` (200G) | `/srv` | `/srv/media` and `/srv/cliproxy` |
+| `music-data` | `/srv/music` | Navidrome and Syncthing music |
+| `nix-store` (150G) | `/nix` | Nix store, needed for boot |
+| `home-data` | `/home` | Home directories |
+| `immich-data` | `/var/lib/immich` | Immich library and the 16 GiB swapfile |
+| `cwa-data` | `/var/lib/cwa` | Calibre-Web Automated |
+| `readeck-data` | `/var/lib/private/readeck` | Readeck |
+| `radicale-data` | `/var/lib/radicale` | Radicale |
+
+`app-storage.nix` declares `srv-data`, `cwa-data`, `readeck-data` and
+`radicale-data`. The volume sizes add up to more than the pool, so monitor
+its physical use:
+
+```bash
+sudo lvs -o lv_name,lv_size,data_percent default/IncusThinPool
+```
+
 ### Immich on the laptop
 
 Immich runs as a NixOS service with the package from the pinned unstable
 Nixpkgs input and local PostgreSQL and Redis. Its photo library uses a
-separate 200 GiB ext4 thin volume in the existing `default`
-LVM pool. The Incus `media-data` volume remains with the media container.
-The database stays on the laptop's local root filesystem. This arrangement
-does not add another container to the 16 GiB host.
+separate 200 GiB ext4 thin volume, `immich-data`, in the `default` LVM
+pool. The database stays on the laptop's local root filesystem.
 
 The `immich-storage` unit creates the volume and formats it only when it
 does not exist. The NixOS mount uses `nofail` so a missing volume does not stop boot.
@@ -212,23 +230,22 @@ members can reach the laptop.
 
 Back up both `/var/lib/immich` and the local PostgreSQL database. Immich's
 database dumps in the library do not include the original photos. The thin
-pool is shared with Incus, so monitor its physical use with
-`sudo lvs -o lv_name,lv_size,data_percent default/IncusThinPool`.
+pool is shared with other volumes; see Laptop storage.
 
 ### Laptop dashboard
 
 Homepage runs as a NixOS service on `nixos-laptop`. Open
 `http://100.121.29.45:8083/` from a Tailscale device.
-The page has links and availability checks for Immich, Seedstrem, Prowlarr,
-qBittorrent and CLIProxyAPI. Its header shows host CPU, RAM, uptime, root
-disk and Immich disk use. A system card shows Incus thin pool use. The pool
-value comes from a read-only endpoint on host loopback. Homepage and that
+The page has links and availability checks for the laptop services, such
+as Immich, Prowlarr, qBittorrent and CLIProxyAPI. Its header shows host CPU,
+RAM, uptime, root disk, Immich disk and music disk use. A system card shows
+thin pool use. The pool value comes from a read-only endpoint on host loopback. Homepage and that
 endpoint do not use the public Caddy site.
 
 Homepage configuration lives in `nix/hosts/nixos-laptop/homepage.nix`. Its
 service checks use host loopback addresses, so they do not need API keys or
-Docker socket access. The disk widgets show the host root and Immich mounts;
-the thin pool widget reports the shared LVM pool that backs Incus storage.
+Docker socket access. The disk widgets show the host root, Immich and music
+mounts; the thin pool widget reports the shared LVM pool.
 
 ### Laptop NVIDIA and power policy
 
@@ -238,28 +255,15 @@ matching Intel CPU, laptop, SSD and NVIDIA Ampere modules. There is no exact
 Raider GE66 module; profiles for other MSI models are not imported.
 
 `nvidia.nix` selects NVIDIA's production driver and open kernel modules.
-The host remains headless. DRM is available to Incus while NVIDIA's console
+The host remains headless. DRM modesetting is on while NVIDIA's console
 framebuffer and persistence daemon are disabled, allowing runtime D3 when
-the GPU is unused. The optional `nvidia` profile adds the NVIDIA device and
-injects its compute, utility and video libraries into a container:
+the GPU is unused.
 
-```bash
-incus launch images:ubuntu/noble gpu-example -p default -p nvidia
-incus exec gpu-example -- nvidia-smi
-```
-
-The profile also mounts Nixpkgs' unmodified `nvidia-smi` binary read-only.
-It targets glibc-based guests such as Ubuntu/Debian, whose loader can run
-that binary without needing the host's Nix store.
-
-For kernel or GPU-driver changes, use `nixos-rebuild boot` in place of
-`nixos-rebuild switch`, then reboot the laptop.
+For kernel or GPU-driver changes, use `nh os boot` in place of
+`nh os switch`, then reboot the laptop.
 This avoids loading a new NVIDIA stack over the currently bound driver.
 
-The default profile does not attach a GPU. This configuration supports
-container GPU sharing; whole-device VM passthrough requires a separate VFIO
-configuration. No CUDA toolkit is installed on the host; applications supply
-their matching toolkit/runtime inside their containers.
+No CUDA toolkit is installed on the host.
 
 `power.nix` uses TLP with Intel HWP scaling and balanced EPP on AC. On battery
 it prioritizes efficiency and disables CPU turbo to extend outage runtime.
@@ -277,21 +281,20 @@ Sources: [nixos-hardware](https://github.com/NixOS/nixos-hardware/blob/master/RE
 [NVIDIA open modules](https://download.nvidia.com/XFree86/Linux-x86_64/595.71.05/README/kernel_open.html),
 [NVIDIA RTD3](https://download.nvidia.com/XFree86/Linux-x86_64/595.71.05/README/dynamicpowermanagement.html),
 [Intel pstate](https://www.kernel.org/doc/html/latest/admin-guide/pm/intel_pstate.html),
-[TLP processor policy](https://linrunner.de/tlp/settings/processor.html),
-[Incus GPU devices](https://linuxcontainers.org/incus/docs/main/reference/devices_gpu/).
+[TLP processor policy](https://linrunner.de/tlp/settings/processor.html).
 
 Validated on this laptop with driver 595.71.05: the open kernel driver loaded,
-an unprivileged Ubuntu container executed a CUDA/PTX kernel (`41 + 1 = 42`),
-`nvidia-smi` worked in the container, and NVENC/NVDEC libraries loaded. After
-removing the test container, both NVIDIA PCI functions suspended and video
+and with no GPU workload both NVIDIA PCI functions suspended and video
 memory turned off. Idle CPU-package energy samples over 20 seconds were
 4.48 W before and 2.34 W after; these are short CPU-only measurements, not
 wall-power or sustained-performance benchmarks. No services were failed.
 
 For a fresh laptop installation, create the EFI and root filesystems with
-the labels in `hardware-configuration.nix`, then initialize its dedicated
-Incus partition as the `default` LVM volume group before applying the
-Incus preseed. The configuration expects that existing group.
+the labels in `hardware-configuration.nix`, then initialize the remaining
+partition as the `default` LVM volume group with a thin pool named
+`IncusThinPool`. Create the `nix-store` and `home-data` volumes before the
+first switch. The other volume units create their volumes when they are
+missing. The configuration expects that existing group and pool.
 
 ## Packages
 
@@ -389,52 +392,19 @@ add userChrome.css
 
 `λ sudo usermod -aG docker $USER`
 
-## FileList and Stremio on the laptop
+## qBittorrent and Prowlarr on the laptop
 
-The `media` Incus guest runs NixOS. `nix/guests/media.nix` declares
-qBittorrent-nox, Prowlarr, Seedstrem and the public nginx gateway as native
-services. No GPU is needed here. The guest gets four CPUs, 4 GiB RAM, an
-inherited 30 GiB root disk and a separate 200 GiB `media-data` volume from
-the existing LVM pool. Incus starts the guest at boot, and systemd restarts
-the services.
+`nix/hosts/nixos-laptop/media.nix` runs qBittorrent-nox and Prowlarr
+directly on the host as the `media` user (uid/gid 2000). No GPU is needed
+here. The data is under `/srv/media` on the `srv-data` volume, and systemd
+restarts the services. The flake lock pins qBittorrent and Prowlarr.
 
-The flow is Stremio → Seedstrem → Prowlarr/FileList for search, then
-Seedstrem → qBittorrent-nox for downloading/seeding and HTTP playback.
-Torrentio can remain installed alongside it. Searching alone does not
-start downloads. Full torrents download for seeding; a 50 GiB release
-filter and an 80% media-volume usage gate bound new downloads.
+Service state, SQLite databases and passwords live under
+`/srv/media/config`; downloads live under `/srv/media/downloads`. NixOS
+does not overwrite them, so settings changed in the UIs stay. These
+persistent files are not mise-managed symlinks. Back up this directory
+independently of the Git checkout.
 
-Nix builds Seedstrem from commit
-`dd04439e1b3ce0731168feb2b92a2bb66ca94718` in `nix/pkgs/seedstrem`, with
-the local patches in that directory. The flake lock pins qBittorrent and
-Prowlarr. Stream JSON emits only `description`: Stremio aliases `title` to
-that field and discards streams when both are present. For private trackers,
-discovery retains opaque references and fetches only the selected torrent's
-metadata at playback time; private Prowlarr download URLs stay server-side.
-The bounded reference registry expires after two hours or a service restart;
-reopen the title if a saved stream reference expires. Discovery has an
-eight-second search budget and a one-hour cache.
-Service passwords, API connections and Seedstrem settings are state on
-`media-data`. NixOS does not overwrite them, so settings changed in the
-UIs stay. Prowlarr and qBittorrent use username `admin`.
-
-Retrieve generated passwords locally, without adding them to Git:
-
-```bash
-ssh nixos-laptop 'sudo incus exec media -- cat /srv/media/config/credentials.json'
-```
-
-Service state, SQLite databases and credentials live under the guest's
-`/srv/media/config`; downloads live under `/srv/media/downloads`, both on
-`media-data`. The guest runs the services as uid 1000, which owns these
-files. These persistent files are not mise-managed symlinks. Back
-up this volume/config independently of the Git checkout.
-
-Stremio devices must connect to your tailnet for this private route.
-Public access is described below:
-
-- Seedstrem: `http://100.121.29.45:8081/`
-- Stremio manifest: `http://100.121.29.45:8081/stremio/manifest.json`
 - Prowlarr: `http://100.121.29.45:9696/`
 - qBittorrent: `http://100.121.29.45:8080/`
 
@@ -444,33 +414,20 @@ only on the trusted Tailscale interface, not on LAN or public interfaces.
 Open `http://100.121.29.45:9696`, add the **FileList** indexer, enter your
 FileList username and passkey, then Test and Save. Prowlarr requires a
 passkey, not your normal account password. Enter it in the private UI;
-never put it in this public repository. With FileList as the only enabled
-indexer, Seedstrem searches it automatically. Then install the manifest
-URL in Stremio and test a movie or episode.
+never put it in this public repository.
 
-Automatic deletion is disabled initially (seed time, target ratio and
-abandoned-playback triggers are all zero). Once current FileList/VIP
-requirements are confirmed, set a retention policy in Seedstrem Settings.
-Eligible removals delete both the torrent and payload; labels must not be
-applied to unrelated torrents unless you intend to manage them here.
-The 80% limit stops new downloads; it does not evict existing files.
 Incoming BitTorrent ports are not forwarded through the home router or
 host; outbound connections work, but inbound connectability needs separate
 port forwarding if desired.
 
-
-Sources: [Seedstrem](https://github.com/kipsilabs/seedstrem),
-[Seedstrem configuration](https://github.com/kipsilabs/seedstrem/blob/main/config.example.yaml),
-[Prowlarr FileList integration](https://github.com/Prowlarr/Prowlarr/tree/develop/src/NzbDrone.Core/Indexers/Definitions/FileList),
-[Incus preseed](https://linuxcontainers.org/incus/docs/main/howto/initialize/#non-interactive-configuration).
+Sources: [Prowlarr FileList integration](https://github.com/Prowlarr/Prowlarr/tree/develop/src/NzbDrone.Core/Indexers/Definitions/FileList).
 
 ### CLIProxyAPI on the laptop
 
-The `cliproxy` Incus guest runs NixOS. `nix/guests/cliproxy.nix` runs the
-Nixpkgs CLIProxyAPI package as a systemd service. Caddy sends
-`https://casapuiu.home.ro/llm/v1/*` and `/llm/backend-api/*` to the guest. The service listens on
-guest loopback, and Incus forwards host port 8318 to it. Its state is on the
-`cliproxy-data` volume at `/srv/cliproxy`: `config.yaml` holds the client
+`nix/hosts/nixos-laptop/cliproxy.nix` runs CLIProxyAPI directly on the host
+as a systemd service. It listens on `0.0.0.0:8318`. Caddy sends
+`https://casapuiu.home.ro/llm/v1/*` and `/llm/backend-api/*` to it. Its
+state is at `/srv/cliproxy` on the `srv-data` volume: `config.yaml` holds the client
 key, `management.key` holds the dashboard key, and `auths/` holds the OAuth
 files. Keep both keys and the OAuth
 files private.
@@ -478,10 +435,10 @@ Session affinity keeps each Codex session on one OAuth account when more
 accounts are added. If that account becomes unavailable, CLIProxyAPI can
 select another account.
 
-Read the client key from `access.api-keys` in the guest config:
+Read the client key from `access.api-keys` in the config:
 
 ```bash
-ssh nixos-laptop 'sudo incus exec cliproxy -- cat /srv/cliproxy/config.yaml'
+ssh nixos-laptop 'sudo cat /srv/cliproxy/config.yaml'
 ```
 
 From a device on the tailnet, open
@@ -489,18 +446,18 @@ From a device on the tailnet, open
 management key and enter it in the dashboard:
 
 ```bash
-ssh nixos-laptop 'sudo incus exec cliproxy -- cat /srv/cliproxy/management.key'
+ssh nixos-laptop 'sudo cat /srv/cliproxy/management.key'
 ```
 
 The dashboard can change proxy settings and OAuth files. The public
 `/llm` route does not serve it. The host firewall opens port 8318 only on
 the tailnet, and the dashboard still requires its management key.
 
-To add a Codex account, open a laptop SSH session and run the login tool
-in the guest. Keep that session open until login is complete:
+To add a Codex account, open a laptop SSH session and run the login tool.
+Keep that session open until login is complete:
 
 ```bash
-ssh -t nixos-laptop 'sudo incus exec cliproxy -- cliproxyapi -config /srv/cliproxy/config.yaml -codex-login -no-browser'
+ssh -t nixos-laptop 'sudo cliproxyapi -config /srv/cliproxy/config.yaml -codex-login -no-browser'
 ```
 
 In another Mac terminal, forward the Codex callback port before opening
@@ -513,7 +470,7 @@ ssh -N -L 1455:127.0.0.1:1455 nixos-laptop
 To add a Claude Code account, run this command in one Mac terminal:
 
 ```bash
-ssh -t nixos-laptop 'sudo incus exec cliproxy -- cliproxyapi -config /srv/cliproxy/config.yaml -claude-login -no-browser'
+ssh -t nixos-laptop 'sudo cliproxyapi -config /srv/cliproxy/config.yaml -claude-login -no-browser'
 ```
 
 In another Mac terminal, forward the Claude callback port, then open the
@@ -524,9 +481,7 @@ ssh -N -L 54545:127.0.0.1:54545 nixos-laptop
 ```
 
 For another provider, use its login flag and forward its callback port.
-The guest forwards ports 8085, 1455, 54545, 51121, and 11451 to the
-laptop loopback for these login flows. OAuth files persist in
-`/srv/cliproxy/auths` inside the guest. Check the model list after login:
+OAuth files persist in `/srv/cliproxy/auths`. Check the model list after login:
 
 ```bash
 curl -H 'Authorization: Bearer <client-key>' https://casapuiu.home.ro/llm/v1/models
@@ -599,8 +554,8 @@ that clone apply without a rebuild. The laptop does not run `mise bootstrap`.
 `nix/hosts/nixos-laptop/agents.nix` prepares the laptop for T3 Code. It
 enables nix-ld for the prebuilt `t3`, `claude` and `codex` binaries, keeps
 user services running without a login, and adds the `cliproxy-key` helper.
-The helper prints the CLIProxyAPI client key from the `cliproxy` guest, so
-no key file exists on the host. These agent configs use CLIProxyAPI on
+The helper uses sudo to print the CLIProxyAPI client key from
+`/srv/cliproxy/config.yaml`, so no other key file exists on the host. These agent configs use CLIProxyAPI on
 `http://127.0.0.1:8318`:
 
 - `~/.claude/settings.json`: the default Claude Code settings on the laptop,
@@ -633,69 +588,24 @@ In the T3 Code desktop app, use Add environment with
 The default Claude provider uses the proxy. In Settings > Providers, add a
 Codex instance with `CODEX_HOME` `/home/tudor/.codex-cliproxy`.
 
-Agents run as `tudor`, who has passwordless sudo and Incus admin rights.
+Agents run as `tudor`, who has passwordless sudo.
 
 Sources: [T3 Code remote access](https://github.com/pingdotgg/t3code/blob/main/docs/user/remote-access.md),
 [T3 Code background service](https://github.com/pingdotgg/t3code/blob/main/docs/user/background-service.md),
 [T3 Code Claude provider](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-claude.md),
 [Codex command auth](https://learn.chatgpt.com/docs/config-file/config-advanced).
 
-### Public streaming without registering client devices
+### Public LLM route
 
-`media-public.nix` runs Caddy HTTPS at `casapuiu.home.ro` in front of the
-key-protected streaming gateway in the `media` guest. Digi DDNS must track
-the router's public WAN address. Reserve `192.168.0.244` for laptop Wi-Fi
-MAC `70:1a:b8:22:30:c6`, and forward TCP 80 and 443 to the same internal
-ports at that address. Caddy binds this LAN address and obtains/renews its
-certificate automatically. Keep both forwarding rules enabled.
-Administration stays private on Tailscale ports 8081, 9696 and 8080.
-Tailscale DNS acceptance is disabled on this host so router DNS remains
-available independently of the tailnet DNS resolver.
+`media-public.nix` runs Caddy HTTPS at `casapuiu.home.ro`. It exposes only
+`/llm/*`: `/llm/v1/*` and `/llm/backend-api/*` go to CLIProxyAPI on port
+8318, and every other path returns 404. Access logging is disabled. Digi
+DDNS must track the router's public WAN address. Reserve `192.168.0.244`
+for laptop Wi-Fi MAC `70:1a:b8:22:30:c6`, and forward TCP 80 and 443 to the
+same internal ports at that address. Caddy binds this LAN address and
+obtains/renews its certificate automatically. Keep both forwarding rules
+enabled. Administration stays private on Tailscale ports 9696, 8080 and
+8318. Tailscale DNS acceptance is disabled on this host so router DNS
+remains available independently of the tailnet DNS resolver.
 
-A randomly generated 256-bit URL key authenticates addon and playback
-requests. The gateway permits only the keyed `/stremio/` and `/dl/` paths;
-missing/wrong keys and admin paths return 404. Access logging is disabled
-on the gateway. The key is `public_token` in the guest's root-protected
-credentials file. At boot, `media-gateway-token` renders it into
-`/run/media-gateway/token.conf` for nginx. Requests still reach the
-app's normal download limits. The key grants search/playback access, so
-treat the entire install URL as a password.
-
-Retrieve the `public_manifest_url` value from the credentials file:
-
-```bash
-ssh nixos-laptop 'sudo incus exec media -- cat /srv/media/config/credentials.json'
-```
-
-Replace the previous Seedstrem addon with this URL in Stremio. Phones and
-TVs can then fetch the addon and streams without Tailscale. Installing the
-URL supplies the credential automatically; there is no separate browser
-Basic Auth prompt. Seedstrem's private administration remains accessible
-at its private tailnet URL on port 8081.
-
-To revoke a leaked URL, stop the public gateway immediately:
-
-```bash
-ssh nixos-laptop 'sudo incus exec media -- systemctl stop nginx'
-```
-
-Then replace `public_token` and `public_manifest_url` with a freshly
-generated secret in the guest credentials file. Set Seedstrem's external
-URL to the new keyed origin in its Settings, then run
-`systemctl restart media-gateway-token nginx` in the guest. Reinstall the new manifest on clients. This invalidates the
-previous URL credential.
-Streaming performance depends on home upload bandwidth and torrent peers.
-Sources: [Stremio's key authentication example](https://github.com/Stremio/stremio-addon-with-key),
-[Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https).
-
-Gateway checks passed for missing/wrong keys, blocked administration,
-encoded path traversal, keyed manifests and FileList discovery. Returned
-playback URLs include the key. A temporary, locally generated 4 KiB torrent
-also passed HTTP byte-range streaming (206 with the expected payload and
-Content-Range); its torrent, database records and files were removed.
-
-Stremio compatibility validation: the Windows app's own core reports
-Backrooms as Ready with nine streams after the JSON alias fix. Cold public
-requests returned Backrooms in 0.22 seconds and Shawshank in 1.9 seconds.
-Deferred lookup, credential exclusion, registry expiry, single-description
-serialization and selected-torrent playback are covered by regression tests.
+Sources: [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https).
