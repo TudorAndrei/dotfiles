@@ -154,7 +154,7 @@
   };
   zramSwap.enable = true;
   swapDevices = [{
-    device = "/var/lib/swapfile";
+    device = "/var/lib/immich/swapfile";
     size = 16 * 1024;
     priority = 1;
   }];
