@@ -20,6 +20,7 @@
     backupFileExtension = "hm-backup";
     users.tudor = {
       imports = [ ../../home.nix inputs.rex.homeManagerModules.default ];
+      programs.nh.enable = lib.mkForce false;
       programs.rex.sshGuard = false;
       services.rex = {
         enable = true;

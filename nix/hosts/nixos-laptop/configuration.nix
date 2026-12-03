@@ -53,6 +53,7 @@
   };
   programs.nh = {
     enable = true;
+    flake = "/home/tudor/dotfiles/nix";
     clean = {
       enable = true;
       dates = "weekly";
