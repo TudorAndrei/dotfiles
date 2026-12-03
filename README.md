@@ -192,7 +192,7 @@ volumes:
 
 | Volume | Mount point | Use |
 |--------|-------------|-----|
-| `srv-data` (200G) | `/srv` | `/srv/media` and `/srv/cliproxy` |
+| `srv-data` (200G) | `/srv` | `/srv/cliproxy` |
 | `music-data` | `/srv/music` | Navidrome and Syncthing music |
 | `nix-store` (150G) | `/nix` | Nix store, needed for boot |
 | `home-data` | `/home` | Home directories |
@@ -237,7 +237,7 @@ pool is shared with other volumes; see Laptop storage.
 Homepage runs as a NixOS service on `nixos-laptop`. Open
 `http://100.121.29.45:8083/` from a Tailscale device.
 The page has links and availability checks for the laptop services, such
-as Immich, Prowlarr, qBittorrent and CLIProxyAPI. Its header shows host CPU,
+as Immich and CLIProxyAPI. Its header shows host CPU,
 RAM, uptime, root disk, Immich disk and music disk use. A system card shows
 thin pool use. The pool value comes from a read-only endpoint on host loopback. Homepage and that
 endpoint do not use the public Caddy site.
@@ -392,37 +392,7 @@ add userChrome.css
 
 `λ sudo usermod -aG docker $USER`
 
-## qBittorrent and Prowlarr on the laptop
-
-`nix/hosts/nixos-laptop/media.nix` runs qBittorrent-nox and Prowlarr
-directly on the host as the `media` user (uid/gid 2000). No GPU is needed
-here. The data is under `/srv/media` on the `srv-data` volume, and systemd
-restarts the services. The flake lock pins qBittorrent and Prowlarr.
-
-Service state, SQLite databases and passwords live under
-`/srv/media/config`; downloads live under `/srv/media/downloads`. NixOS
-does not overwrite them, so settings changed in the UIs stay. These
-persistent files are not mise-managed symlinks. Back up this directory
-independently of the Git checkout.
-
-- Prowlarr: `http://100.121.29.45:9696/`
-- qBittorrent: `http://100.121.29.45:8080/`
-
-These listeners bind `0.0.0.0` on the host. The host firewall opens them
-only on the trusted Tailscale interface, not on LAN or public interfaces.
-
-Open `http://100.121.29.45:9696`, add the **FileList** indexer, enter your
-FileList username and passkey, then Test and Save. Prowlarr requires a
-passkey, not your normal account password. Enter it in the private UI;
-never put it in this public repository.
-
-Incoming BitTorrent ports are not forwarded through the home router or
-host; outbound connections work, but inbound connectability needs separate
-port forwarding if desired.
-
-Sources: [Prowlarr FileList integration](https://github.com/Prowlarr/Prowlarr/tree/develop/src/NzbDrone.Core/Indexers/Definitions/FileList).
-
-### CLIProxyAPI on the laptop
+## CLIProxyAPI on the laptop
 
 `nix/hosts/nixos-laptop/cliproxy.nix` runs CLIProxyAPI directly on the host
 as a systemd service. It listens on `0.0.0.0:8318`. Caddy sends
@@ -604,8 +574,7 @@ DDNS must track the router's public WAN address. Reserve `192.168.0.244`
 for laptop Wi-Fi MAC `70:1a:b8:22:30:c6`, and forward TCP 80 and 443 to the
 same internal ports at that address. Caddy binds this LAN address and
 obtains/renews its certificate automatically. Keep both forwarding rules
-enabled. Administration stays private on Tailscale ports 9696, 8080 and
-8318. Tailscale DNS acceptance is disabled on this host so router DNS
+enabled. Administration stays private on Tailscale port 8318. Tailscale DNS acceptance is disabled on this host so router DNS
 remains available independently of the tailnet DNS resolver.
 
 Sources: [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https).

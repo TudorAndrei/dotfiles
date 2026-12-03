@@ -168,20 +168,6 @@ in
               siteMonitor = "http://127.0.0.1:8384/";
             };
           }
-          {
-            Prowlarr = {
-              icon = "prowlarr.png";
-              href = "http://${tailnetHost}:9696/";
-              siteMonitor = "http://127.0.0.1:9696/";
-            };
-          }
-          {
-            qBittorrent = {
-              icon = "qbittorrent.png";
-              href = "http://${tailnetHost}:8080/";
-              siteMonitor = "http://127.0.0.1:8080/";
-            };
-          }
         ];
       }
       {

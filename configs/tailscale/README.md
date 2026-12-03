@@ -10,7 +10,7 @@ If a tailnet connection fails, check this policy before you debug the server.
 | Source | Destination | Ports |
 |---|---|---|
 | My devices (untagged) | My devices (untagged) | all |
-| My devices (untagged) | `tag:home-server` (nixos-laptop, `100.121.29.45`) | TCP 22, 2283, 3389, 3773, 4533, 7297, 8080, 8083, 8089, 8090, 8095, 8187, 8318, 9696 |
+| My devices (untagged) | `tag:home-server` (nixos-laptop, `100.121.29.45`) | TCP 22, 2283, 3389, 3773, 4533, 7297, 8083, 8089, 8090, 8095, 8187, 8318 |
 | `tag:home-server` | parnaie (`100.70.0.10`) | TCP 8187 (PC switches for Homepage) |
 | `tag:home-server` | any other tailnet device | none |
 

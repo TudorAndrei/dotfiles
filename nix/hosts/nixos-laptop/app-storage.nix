@@ -4,7 +4,7 @@ let
     srv-data = {
       size = "200G";
       path = "/srv";
-      services = [ "qbittorrent" "prowlarr" "cliproxyapi" ];
+      services = [ "cliproxyapi" ];
       marker = "/srv/cliproxy/config.yaml";
     };
     cwa-data = {
