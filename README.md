@@ -131,6 +131,29 @@ Sources: [Microsoft WSL configuration](https://learn.microsoft.com/en-us/windows
 [Lix build concurrency](https://docs.lix.systems/manual/lix/stable/advanced-topics/cores-vs-jobs.html),
 [NVIDIA CUDA on WSL](https://docs.nvidia.com/cuda/wsl-user-guide/index.html).
 
+### ComfyUI on the WSL desktop
+
+`nix/comfyui.nix` runs the Nixpkgs `comfyui` package as the `comfyui`
+systemd user service, with ComfyUI-Manager enabled. The package comes from a
+second Nixpkgs instance with `cudaSupport = true`. `configs/wsl/nix.custom.conf`
+adds the `cache.nixos-cuda.org` substituter, so PyTorch with CUDA is
+downloaded and not compiled. The daemon reads a root-owned copy of that file:
+run `just wsl-optimize` before `just nix-home` on a new install, or Lix
+builds PyTorch from source.
+
+The service sets `LD_LIBRARY_PATH=/usr/lib/wsl/lib` to load the Windows
+NVIDIA driver bridge. It listens on `0.0.0.0:8188` and has no
+authentication. Open `http://100.70.0.10:8188/` from a Tailscale device.
+No Hyper-V firewall rule limits the source addresses for this port. Models, custom nodes, inputs and outputs are in
+`~/.local/share/comfyui`. Custom nodes that install Python packages with pip
+cannot write to the Nix store; add those packages to `extraPackages` in
+`nix/comfyui.nix`.
+
+```bash
+systemctl --user status comfyui
+journalctl --user -u comfyui -f
+```
+
 Push changes to `main`, then deploy the laptop from GitHub:
 
 ```bash
