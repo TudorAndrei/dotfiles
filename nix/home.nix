@@ -37,12 +37,22 @@ in
         [commit]
         	gpgsign = false
       '';
+      ".local/share/zsh/nix.zsh".text = ''
+        export PATH="$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PATH"
+        eval "$(${config.programs.direnv.package}/bin/direnv hook zsh)"
+      '';
       ".local/share/zsh-defer".source = "${unstable.zsh-defer}/share/zsh-defer";
       ".local/share/zsh-syntax-highlighting".source =
         "${unstable.zsh-syntax-highlighting}/share/zsh-syntax-highlighting";
       ".local/share/zsh-history-substring-search".source =
         "${unstable.zsh-history-substring-search}/share/zsh-history-substring-search";
     };
+  };
+  programs.direnv = {
+    enable = true;
+    package = unstable.direnv;
+    nix-direnv.enable = true;
+    enableZshIntegration = false;
   };
   xdg.configFile = {
     "zsh".source = link "configs/zsh";

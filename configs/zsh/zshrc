@@ -133,10 +133,7 @@ add-zsh-hook -d precmd _opam_env_hook 2>/dev/null
 
 eval "$(mise activate zsh)"
 
-# Nix profile tools (direnv, nix-direnv) and the direnv hook: a flake dev shell is
-# cached per directory, so nix does not copy the source tree on every command.
-export PATH="$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PATH"
-command -v direnv &>/dev/null && eval "$(direnv hook zsh)"
+[[ -r "$HOME/.local/share/zsh/nix.zsh" ]] && source "$HOME/.local/share/zsh/nix.zsh"
 
 # Starship prompt
 if command -v starship &>/dev/null; then
