@@ -63,19 +63,6 @@ in
               };
             };
           }
-          {
-            ComfyUI = {
-              icon = "comfyui.png";
-              description = "Runs on the PC in WSL";
-              href = "http://${pcHost}:8188/";
-              widget = {
-                type = "iframe";
-                name = "pc-switches";
-                src = "http://${tailnetHost}:${toString pcSwitchesPort}/";
-                classes = "h-24";
-              };
-            };
-          }
         ];
       }
       {

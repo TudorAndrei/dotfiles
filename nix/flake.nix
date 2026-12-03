@@ -30,19 +30,11 @@
         android_sdk.accept_license = true;
       };
     };
-    cuda = import nixpkgs {
-      inherit system;
-      config = {
-        allowUnfree = true;
-        cudaSupport = true;
-      };
-    };
     desktopHome = home-manager.lib.homeManagerConfiguration {
       pkgs = unstable;
-      extraSpecialArgs = { inherit unstable cuda; };
+      extraSpecialArgs = { inherit unstable; };
       modules = [
         ./home.nix
-        ./comfyui.nix
         ./wsl-switches.nix
         inputs.rex.homeManagerModules.default
         {
