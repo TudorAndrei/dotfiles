@@ -16,6 +16,7 @@ in
     gpu.enable = false;
   };
   programs.home-manager.enable = true;
+  programs.nh.enable = true;
 
   systemd.user.services.squeezelite = {
     Unit = {

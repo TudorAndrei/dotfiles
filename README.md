@@ -80,16 +80,14 @@ One flake at `nix/flake.nix` and one lock file manage both machines:
 
 The desktop uses the pinned `nixpkgs` unstable input; the laptop uses the
 pinned `nixpkgs-stable` 26.05 input. Home Manager follows the desktop input
-and nixos-hardware follows the laptop input. Both NH flake variables point
-to `~/dotfiles/nix`. The older Home Manager output name `tudor` remains an
-alias for compatibility.
+and nixos-hardware follows the laptop input. Home Manager installs NH on every
+Nix host and sets `NH_FLAKE` to `~/dotfiles/nix`. NH picks the
+`<user>@<hostname>` configuration.
 
 Apply the management machine's packages and environment:
 
 ```bash
-nh home switch --configuration "tudor@parnaie" "path:$HOME/dotfiles/nix"
-# Once just is available:
-just nix-home
+nh home switch
 ```
 
 The WSL desktop has 64 GiB RAM, 20 logical CPUs and an RTX 3080 (10 GiB).

@@ -44,7 +44,6 @@
         ./home.nix
         inputs.rex.homeManagerModules.default
         {
-          home.packages = [ unstable.nh ];
           programs.rex.sshGuard = false;
           services.rex = { enable = true; } // rex;
         }
@@ -94,8 +93,6 @@
     '';
     homeConfigurations = {
       "tudor@parnaie" = desktopHome;
-      # Preserve existing NH invocations while naming the desktop explicitly.
-      tudor = desktopHome;
       "tudor@andrei-pc" = andreiPcHome;
       "user@rpi" = home-manager-stable.lib.homeManagerConfiguration {
         pkgs = import nixpkgs-stable {

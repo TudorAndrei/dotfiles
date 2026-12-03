@@ -18,10 +18,6 @@ in
       (writeShellScriptBin "agent" ''exec ${cursor-cli}/bin/cursor-agent "$@"'')
       (callPackage ./pkgs/tokenburnmarket { })
     ]);
-    sessionVariables = {
-      NH_HOME_FLAKE = "/home/tudor/dotfiles/nix";
-      NH_OS_FLAKE = "/home/tudor/dotfiles/nix";
-    };
     activation.zshStateDirs = config.lib.dag.entryAfter [ "writeBoundary" ] ''
       run mkdir -p -m 0700 "$HOME/.local/state/zsh" "$HOME/.local/share/zsh"
     '';
@@ -38,7 +34,8 @@ in
         	gpgsign = false
       '';
       ".local/share/zsh/nix.zsh".text = ''
-        export PATH="$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PATH"
+        source "${config.home.profileDirectory}/etc/profile.d/hm-session-vars.sh"
+        export PATH="${config.home.profileDirectory}/bin:/nix/var/nix/profiles/default/bin:$PATH"
         eval "$(${config.programs.direnv.package}/bin/direnv hook zsh)"
       '';
       ".local/share/zsh-defer".source = "${unstable.zsh-defer}/share/zsh-defer";
@@ -47,6 +44,11 @@ in
       ".local/share/zsh-history-substring-search".source =
         "${unstable.zsh-history-substring-search}/share/zsh-history-substring-search";
     };
+  };
+  programs.nh = {
+    enable = true;
+    package = unstable.nh;
+    flake = "${config.home.homeDirectory}/dotfiles/nix";
   };
   programs.direnv = {
     enable = true;
