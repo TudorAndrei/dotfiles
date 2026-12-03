@@ -74,6 +74,7 @@ Both machines use this repository at `~/dotfiles`:
 One flake at `nix/flake.nix` and one lock file manage both machines:
 
 - `homeConfigurations."tudor@parnaie"`: Ubuntu/WSL desktop Home Manager environment.
+- `homeConfigurations."tudor@andrei-pc"`: the same environment without ComfyUI and the WSL switches.
 - `nixosConfigurations.nixos-laptop`: full laptop NixOS system.
 - `packages.x86_64-linux`: management packages and NH.
 

@@ -37,28 +37,36 @@
         cudaSupport = true;
       };
     };
-    desktopHome = home-manager.lib.homeManagerConfiguration {
+    mkHome = { modules, rex }: home-manager.lib.homeManagerConfiguration {
       pkgs = unstable;
       extraSpecialArgs = { inherit unstable cuda; };
       modules = [
         ./home.nix
-        ./comfyui.nix
-        ./wsl-switches.nix
         inputs.rex.homeManagerModules.default
         {
           home.packages = [ unstable.nh ];
           programs.rex.sshGuard = false;
-          services.rex = {
-            enable = true;
-            extraListen = [ "http://100.70.0.10:7297" ];
-            tailscale = {
-              enable = true;
-              hostname = "pc-wsl";
-            };
-            allowAnonymous = true;
-          };
+          services.rex = { enable = true; } // rex;
         }
-      ];
+      ] ++ modules;
+    };
+    desktopHome = mkHome {
+      modules = [ ./comfyui.nix ./wsl-switches.nix ];
+      rex = {
+        extraListen = [ "http://100.70.0.10:7297" ];
+        tailscale = {
+          enable = true;
+          hostname = "pc-wsl";
+        };
+        allowAnonymous = true;
+      };
+    };
+    andreiPcHome = mkHome {
+      modules = [ ];
+      rex.tailscale = {
+        enable = true;
+        hostname = "andrei-pc";
+      };
     };
     guest = name: nixpkgs-stable.lib.nixosSystem {
       inherit system;
@@ -88,6 +96,7 @@
       "tudor@parnaie" = desktopHome;
       # Preserve existing NH invocations while naming the desktop explicitly.
       tudor = desktopHome;
+      "tudor@andrei-pc" = andreiPcHome;
       "user@rpi" = home-manager-stable.lib.homeManagerConfiguration {
         pkgs = import nixpkgs-stable {
           system = "aarch64-linux";
