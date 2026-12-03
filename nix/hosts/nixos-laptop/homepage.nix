@@ -169,20 +169,6 @@ in
             };
           }
           {
-            Seedstrem = {
-              icon = "mdi-play-circle";
-              href = "http://${tailnetHost}:8081/";
-              siteMonitor = "http://127.0.0.1:8081/";
-            };
-          }
-          {
-            AIOStreams = {
-              icon = "mdi-layers-triple";
-              href = "http://${tailnetHost}:3000/";
-              siteMonitor = "http://127.0.0.1:3000/";
-            };
-          }
-          {
             Prowlarr = {
               icon = "prowlarr.png";
               href = "http://${tailnetHost}:9696/";

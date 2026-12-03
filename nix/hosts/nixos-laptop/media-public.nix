@@ -1,8 +1,8 @@
 _:
 {
   # Digi DDNS tracks the home connection. The router must forward TCP 80/443
-  # to this reserved laptop LAN address. Only the keyed streaming gateway
-  # is exposed; administration remains on private Tailscale listeners.
+  # to this reserved laptop LAN address. Only the keyed LLM API is
+  # exposed; administration remains on private Tailscale listeners.
   networking.firewall.allowedTCPPorts = [ 80 443 ];
   services.caddy = {
     enable = true;
@@ -23,7 +23,7 @@ _:
           respond 404
         }
         handle {
-          reverse_proxy 127.0.0.1:8082
+          respond 404
         }
       '';
     };
