@@ -4,7 +4,6 @@ let
   cliproxyapi = inputs.cliproxyapi.packages.${pkgs.stdenv.hostPlatform.system}.cliproxyapi;
 in
 {
-  networking.hostName = "cliproxy";
   environment.systemPackages = [ cliproxyapi ];
 
   systemd.services.cliproxyapi = {

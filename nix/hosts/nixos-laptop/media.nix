@@ -1,6 +1,6 @@
 { pkgs, lib, ... }:
 let
-  seedstrem = pkgs.callPackage ../pkgs/seedstrem { };
+  seedstrem = pkgs.callPackage ../../pkgs/seedstrem { };
   root = "/srv/media";
   state = "${root}/config";
   downloads = "${root}/downloads";
@@ -9,7 +9,6 @@ in
 {
   imports = [ ./aiostreams.nix ];
 
-  networking.hostName = "media";
   networking.hosts."127.0.0.1" = [ "qbittorrent" "prowlarr" ];
   environment.etc."mime.types".source = "${pkgs.mailcap}/etc/mime.types";
 
@@ -83,9 +82,9 @@ in
     };
   };
 
-  users.groups.media.gid = 1000;
+  users.groups.media.gid = 2000;
   users.users.media = {
-    uid = 1000;
+    uid = 2000;
     group = "media";
     isSystemUser = true;
   };

@@ -12,13 +12,12 @@
     home-manager-stable.inputs.nixpkgs.follows = "nixpkgs-stable";
     rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
     rex.inputs.nixpkgs.follows = "nixpkgs";
-    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.1";
     nixpkgs-codex.url = "github:NixOS/nixpkgs/nixos-unstable";
     cliproxyapi.url = "github:omarcresp/cliproxyapi-flake";
     cliproxyapi.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, nixpkgs-stable, nixos-hardware, home-manager, home-manager-stable, ... }@inputs: let
+  outputs = { nixpkgs, nixpkgs-stable, nixos-hardware, home-manager, home-manager-stable, ... }@inputs: let
     system = "x86_64-linux";
     unstable = import nixpkgs {
       inherit system;
@@ -67,11 +66,6 @@
         hostname = "andrei-pc";
       };
     };
-    guest = name: nixpkgs-stable.lib.nixosSystem {
-      inherit system;
-      specialArgs = { inherit unstable inputs; };
-      modules = [ ./guests/common.nix (./guests + "/${name}.nix") ];
-    };
   in {
     packages.${system} = {
       inherit (unstable) nh;
@@ -105,7 +99,7 @@
     nixosConfigurations = {
       nixos-laptop =nixpkgs-stable.lib.nixosSystem {
         inherit system;
-        specialArgs = { inherit unstable inputs; guests = { inherit (self.nixosConfigurations) media cliproxy hermes; }; };
+        specialArgs = { inherit unstable inputs; };
         modules = [
           # No exact MSI Raider GE66 12UGS profile exists upstream.
           nixos-hardware.nixosModules.common-cpu-intel-cpu-only
@@ -117,9 +111,6 @@
           ./hosts/nixos-laptop/hardware-configuration.nix
         ];
       };
-      media = guest "media";
-      cliproxy = guest "cliproxy";
-      hermes = guest "hermes";
     };
   };
 }

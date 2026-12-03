@@ -1,7 +1,6 @@
 { unstable, pkgs, ... }:
 {
-  # Keep the photo library on its own 200 GiB thin volume. The existing
-  # media-data volume belongs to the Incus media container.
+  # Keep the photo library on its own 200 GiB thin volume.
   systemd.services.immich-storage = {
     description = "Create the Immich thin volume";
     wantedBy = [ "var-lib-immich.mount" ];

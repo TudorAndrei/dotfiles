@@ -1,6 +1,12 @@
 { lib, pkgs, utils, ... }:
 let
   volumes = {
+    srv-data = {
+      size = "200G";
+      path = "/srv";
+      services = [ "qbittorrent" "prowlarr" "seedstrem" "podman-aiostreams" "cliproxyapi" ];
+      marker = "/srv/media/config/credentials.json";
+    };
     cwa-data = {
       size = "50G";
       path = "/var/lib/cwa";

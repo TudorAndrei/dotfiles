@@ -1,6 +1,6 @@
 { lib, pkgs, unstable, inputs, ... }:
 {
-  imports = [ ./nvidia.nix ./power.nix ./media-public.nix ./immich.nix ./navidrome.nix ./calibre.nix ./readeck.nix ./radicale.nix ./app-storage.nix ./syncthing.nix ./music-assistant.nix ./speedtest-wifi.nix ./guests.nix ./homepage.nix ./desktop.nix ./agents.nix ./terminal.nix ./android.nix ./lg-devmode.nix ];
+  imports = [ ./nvidia.nix ./power.nix ./media-public.nix ./immich.nix ./navidrome.nix ./calibre.nix ./readeck.nix ./radicale.nix ./app-storage.nix ./syncthing.nix ./music-assistant.nix ./speedtest-wifi.nix ./media.nix ./cliproxy.nix ./homepage.nix ./desktop.nix ./agents.nix ./terminal.nix ./android.nix ./lg-devmode.nix ];
   boot.loader = {
     systemd-boot = {
       enable = true;
@@ -20,16 +20,12 @@
       # NetworkManager's default metrics prefer wired links over Wi-Fi.
       # The Wi-Fi credential lives in /etc/NetworkManager/system-connections,
       # outside this flake and the publicly readable Nix store.
-      unmanaged = [ "interface-name:incusbr*" "interface-name:veth*" ];
+      unmanaged = [ "interface-name:veth*" ];
       wifi.powersave = false;
     };
     nftables.enable = true;
     firewall = {
       enable = true;
-      interfaces.incusbr0 = {
-        allowedTCPPorts = [ 53 ];
-        allowedUDPPorts = [ 53 67 ];
-      };
       trustedInterfaces = [ "tailscale0" ];
       checkReversePath = "loose";
     };
@@ -44,7 +40,6 @@
       experimental-features = [ "nix-command" "flakes" ];
       trusted-users = [ "root" "@wheel" ];
       auto-optimise-store = true;
-      # Host builds share 16 GiB RAM and CPU capacity with the guests.
       max-jobs = 2;
       cores = 8;
       min-free = 2147483648;
@@ -101,7 +96,6 @@
           done
         '';
       };
-      incus.unitConfig.RequiresMountsFor = [ "/var/lib/incus" ];
       nix-daemon.serviceConfig = {
         CPUWeight = 20;
         IOWeight = 20;
@@ -115,7 +109,7 @@
 
   users.users.tudor = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "networkmanager" "incus-admin" ];
+    extraGroups = [ "wheel" "networkmanager" ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDN3b2tmU8MBXGKl3FlFOoK4yXsY3MDjVlPqxntAfrNV tudor@parnaie"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICBeWyH8UVnqE8dq04cUany476fWr/nUECUgp/3U/fgG tudor@piticu.local"
@@ -159,40 +153,6 @@
     size = 16 * 1024;
     priority = 1;
   }];
-
-  virtualisation.incus = {
-    enable = true;
-    preseed = {
-      networks = [{
-        name = "incusbr0";
-        type = "bridge";
-        config = {
-          "ipv4.address" = "10.77.0.1/24";
-          "ipv4.nat" = "true";
-          "ipv6.address" = "none";
-        };
-      }];
-      storage_pools = [{
-        name = "default";
-        driver = "lvm";
-        # Incus normalized the NVMe partition source to this volume group
-        # during initialization. Keep it stable for subsequent preseeds.
-        config.source = "default";
-      }];
-      profiles = [{
-        name = "default";
-        config = {
-          "limits.cpu" = "2";
-          "limits.memory" = "2GiB";
-          "boot.autostart" = "true";
-        };
-        devices = {
-          eth0 = { type = "nic"; name = "eth0"; network = "incusbr0"; };
-          root = { type = "disk"; path = "/"; pool = "default"; size = "30GiB"; };
-        };
-      }];
-    };
-  };
 
   environment = {
     systemPackages = with pkgs; [

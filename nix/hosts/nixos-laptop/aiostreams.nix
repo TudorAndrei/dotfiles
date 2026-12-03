@@ -119,7 +119,7 @@ in
     backend = "podman";
     containers.aiostreams = {
       image = "ghcr.io/viren070/aiostreams:v2.37.0@sha256:bcfd8580695a50c8f464578a0e25af065f3bd17eac35ed82a733a18342ca9718";
-      user = "1000:1000";
+      user = "2000:2000";
       extraOptions = [ "--network=host" ];
       volumes = [ "${dir}:/app/data" ];
       environment = {

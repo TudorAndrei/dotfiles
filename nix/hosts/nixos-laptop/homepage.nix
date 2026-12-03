@@ -33,9 +33,9 @@ in
       {
         System = [
           {
-            "Incus thin pool" = {
+            "Thin pool" = {
               icon = "mdi-harddisk";
-              description = "Shared Incus and Immich storage";
+              description = "Shared LVM storage";
               widget = {
                 type = "customapi";
                 url = "http://127.0.0.1:${toString poolMetricsPort}/pool";
@@ -253,7 +253,7 @@ in
 
   # Only Homepage can query this loopback endpoint. It runs lvs without a shell.
   systemd.services.homepage-pool-metrics = {
-    description = "Read Incus thin pool use for Homepage";
+    description = "Read thin pool use for Homepage";
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
       ExecStart = "${pkgs.python3}/bin/python3 ${./pool-metrics.py} ${lib.getBin pkgs.lvm2}/bin/lvs ${toString poolMetricsPort}";

@@ -3,10 +3,9 @@ let
   cliproxyUrl = "http://127.0.0.1:8318";
   cliproxyKey = pkgs.writeShellApplication {
     name = "cliproxy-key";
-    runtimeInputs = [ pkgs.incus pkgs.yq-go ];
+    runtimeInputs = [ pkgs.yq-go ];
     text = ''
-      incus exec cliproxy -- cat /srv/cliproxy/config.yaml < /dev/null |
-        yq '.access["api-keys"][0]'
+      /run/wrappers/bin/sudo cat /srv/cliproxy/config.yaml | yq '.access["api-keys"][0]'
     '';
   };
   claudeSettings = (pkgs.formats.json { }).generate "claude-settings.json" {
