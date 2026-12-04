@@ -91,41 +91,43 @@ in
   systemd = {
     oomd.enableUserSlices = true;
 
-    user.slices.app-t3code = {
-      description = "T3 Code agents";
-      sliceConfig = {
-        MemoryMax = "12G";
-        MemorySwapMax = "16G";
-        ManagedOOMMemoryPressure = "kill";
-        ManagedOOMMemoryPressureLimit = "80%";
+    user = {
+      slices.app-t3code = {
+        description = "T3 Code agents";
+        sliceConfig = {
+          MemoryMax = "12G";
+          MemorySwapMax = "16G";
+          ManagedOOMMemoryPressure = "kill";
+          ManagedOOMMemoryPressureLimit = "80%";
+        };
       };
-    };
 
-    user.units."t3code-.scope" = {
-      overrideStrategy = "asDropin";
-      text = ''
-        [Scope]
-        MemoryMax=11G
-      '';
-    };
-
-    user.services.t3code = {
-      overrideStrategy = "asDropin";
-      environment.AGENT_BROWSER_IDLE_TIMEOUT_MS = "600000";
-      serviceConfig = {
-        MemoryHigh = "2500M";
-        MemoryMax = "3G";
-        MemorySwapMax = "512M";
+      units."t3code-.scope" = {
+        overrideStrategy = "asDropin";
+        text = ''
+          [Scope]
+          MemoryMax=11G
+        '';
       };
-    };
 
-    user.services.keyring-unlock = {
-      description = "Start the passwordless login keyring";
-      wantedBy = [ "default.target" ];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        ExecStart = "${pkgs.bash}/bin/bash -c 'printf \"\" | ${pkgs.gnome-keyring}/bin/gnome-keyring-daemon --unlock --components=secrets'";
+      services.t3code = {
+        overrideStrategy = "asDropin";
+        environment.AGENT_BROWSER_IDLE_TIMEOUT_MS = "600000";
+        serviceConfig = {
+          MemoryHigh = "2500M";
+          MemoryMax = "3G";
+          MemorySwapMax = "512M";
+        };
+      };
+
+      services.keyring-unlock = {
+        description = "Start the passwordless login keyring";
+        wantedBy = [ "default.target" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = "${pkgs.bash}/bin/bash -c 'printf \"\" | ${pkgs.gnome-keyring}/bin/gnome-keyring-daemon --unlock --components=secrets'";
+        };
       };
     };
 
