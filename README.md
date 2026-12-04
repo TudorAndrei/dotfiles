@@ -192,7 +192,7 @@ volumes:
 
 | Volume | Mount point | Use |
 |--------|-------------|-----|
-| `srv-data` (200G) | `/srv` | `/srv/cliproxy` |
+| `srv-data` (5G) | `/srv` | `/srv/cliproxy` |
 | `music-data` | `/srv/music` | Navidrome and Syncthing music |
 | `nix-store` (150G) | `/nix` | Nix store, needed for boot |
 | `home-data` | `/home` | Home directories |

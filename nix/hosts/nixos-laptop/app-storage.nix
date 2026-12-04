@@ -2,7 +2,7 @@
 let
   volumes = {
     srv-data = {
-      size = "200G";
+      size = "5G";
       path = "/srv";
       services = [ "cliproxyapi" ];
       marker = "/srv/cliproxy/config.yaml";
