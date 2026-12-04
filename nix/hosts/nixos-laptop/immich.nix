@@ -6,7 +6,10 @@
     wantedBy = [ "var-lib-immich.mount" ];
     before = [ "var-lib-immich.mount" ];
     unitConfig.DefaultDependencies = false;
-    path = [ pkgs.lvm2 pkgs.e2fsprogs ];
+    path = [
+      pkgs.lvm2
+      pkgs.e2fsprogs
+    ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
@@ -21,7 +24,10 @@
   fileSystems."/var/lib/immich" = {
     device = "/dev/default/immich-data";
     fsType = "ext4";
-    options = [ "nofail" "x-systemd.device-timeout=10s" ];
+    options = [
+      "nofail"
+      "x-systemd.device-timeout=10s"
+    ];
   };
 
   services.immich = {

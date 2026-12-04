@@ -1,9 +1,12 @@
 { config, lib, ... }:
 {
   # NVIDIA's userspace libraries remain proprietary with open kernel modules.
-  nixpkgs.config.allowUnfreePredicate = pkg:
+  nixpkgs.config.allowUnfreePredicate =
+    pkg:
     builtins.elem (lib.getName pkg) [
-      "nvidia-x11" "nvidia-settings" "nvidia-persistenced"
+      "nvidia-x11"
+      "nvidia-settings"
+      "nvidia-persistenced"
     ];
   hardware.graphics.enable = true;
   hardware.nvidia = {

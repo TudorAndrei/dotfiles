@@ -1,4 +1,9 @@
-{ inputs, pkgs, lib, ... }:
+{
+  inputs,
+  pkgs,
+  lib,
+  ...
+}:
 let
   state = "/srv/cliproxy";
   cliproxyapi = inputs.cliproxyapi.packages.${pkgs.stdenv.hostPlatform.system}.cliproxyapi;

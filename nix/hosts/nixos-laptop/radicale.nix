@@ -21,6 +21,6 @@ in
     };
   };
 
-
-  services.cloudflared.tunnels."9721dbe1-13f0-4ed5-8015-8f53506d2b43".ingress.${host} = "http://127.0.0.1:5232";
+  services.cloudflared.tunnels."9721dbe1-13f0-4ed5-8015-8f53506d2b43".ingress.${host} =
+    "http://127.0.0.1:5232";
 }

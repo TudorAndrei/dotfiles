@@ -27,12 +27,18 @@ let
 in
 {
   users.groups.adbusers = { };
-  users.users.tudor.extraGroups = [ "kvm" "adbusers" ];
+  users.users.tudor.extraGroups = [
+    "kvm"
+    "adbusers"
+  ];
   services.udev.extraRules = ''
     SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_USB_INTERFACES}=="*:ff420[13]:*", MODE="0660", GROUP="adbusers"
   '';
 
-  environment.systemPackages = [ sdk jdk ];
+  environment.systemPackages = [
+    sdk
+    jdk
+  ];
   environment.sessionVariables = {
     ANDROID_HOME = sdkRoot;
     ANDROID_SDK_ROOT = sdkRoot;

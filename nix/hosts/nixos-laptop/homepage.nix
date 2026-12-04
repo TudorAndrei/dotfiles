@@ -24,10 +24,32 @@ in
       statusStyle = "dot";
     };
     widgets = [
-      { resources = { label = "Laptop"; cpu = true; memory = true; uptime = true; }; }
-      { resources = { label = "Root disk"; disk = "/"; }; }
-      { resources = { label = "Immich disk"; disk = "/var/lib/immich"; }; }
-      { resources = { label = "Music disk"; disk = "/srv/music"; }; }
+      {
+        resources = {
+          label = "Laptop";
+          cpu = true;
+          memory = true;
+          uptime = true;
+        };
+      }
+      {
+        resources = {
+          label = "Root disk";
+          disk = "/";
+        };
+      }
+      {
+        resources = {
+          label = "Immich disk";
+          disk = "/var/lib/immich";
+        };
+      }
+      {
+        resources = {
+          label = "Music disk";
+          disk = "/srv/music";
+        };
+      }
     ];
     services = [
       {
@@ -41,8 +63,16 @@ in
                 url = "http://127.0.0.1:${toString poolMetricsPort}/pool";
                 refreshInterval = 60000;
                 mappings = [
-                  { field = "data_percent"; label = "Data"; format = "percent"; }
-                  { field = "metadata_percent"; label = "Metadata"; format = "percent"; }
+                  {
+                    field = "data_percent";
+                    label = "Data";
+                    format = "percent";
+                  }
+                  {
+                    field = "metadata_percent";
+                    label = "Metadata";
+                    format = "percent";
+                  }
                 ];
               };
             };
@@ -101,10 +131,30 @@ in
                 url = "http://192.168.0.233:8090/latest.json";
                 refreshInterval = 300000;
                 mappings = [
-                  { field = "download.bandwidth"; label = "Down"; format = "number"; scale = "8/1000000"; }
-                  { field = "upload.bandwidth"; label = "Up"; format = "number"; scale = "8/1000000"; }
-                  { field = "ping.latency"; label = "Ping"; format = "number"; }
-                  { field = "timestamp"; label = "Tested"; format = "relativeDate"; style = "narrow"; numeric = "auto"; }
+                  {
+                    field = "download.bandwidth";
+                    label = "Down";
+                    format = "number";
+                    scale = "8/1000000";
+                  }
+                  {
+                    field = "upload.bandwidth";
+                    label = "Up";
+                    format = "number";
+                    scale = "8/1000000";
+                  }
+                  {
+                    field = "ping.latency";
+                    label = "Ping";
+                    format = "number";
+                  }
+                  {
+                    field = "timestamp";
+                    label = "Tested";
+                    format = "relativeDate";
+                    style = "narrow";
+                    numeric = "auto";
+                  }
                 ];
               };
             };
@@ -119,10 +169,30 @@ in
                 url = "http://127.0.0.1:8091/latest.json";
                 refreshInterval = 300000;
                 mappings = [
-                  { field = "download.bandwidth"; label = "Down"; format = "number"; scale = "8/1000000"; }
-                  { field = "upload.bandwidth"; label = "Up"; format = "number"; scale = "8/1000000"; }
-                  { field = "ping.latency"; label = "Ping"; format = "number"; }
-                  { field = "timestamp"; label = "Tested"; format = "relativeDate"; style = "narrow"; numeric = "auto"; }
+                  {
+                    field = "download.bandwidth";
+                    label = "Down";
+                    format = "number";
+                    scale = "8/1000000";
+                  }
+                  {
+                    field = "upload.bandwidth";
+                    label = "Up";
+                    format = "number";
+                    scale = "8/1000000";
+                  }
+                  {
+                    field = "ping.latency";
+                    label = "Ping";
+                    format = "number";
+                  }
+                  {
+                    field = "timestamp";
+                    label = "Tested";
+                    format = "relativeDate";
+                    style = "narrow";
+                    numeric = "auto";
+                  }
                 ];
               };
             };
@@ -235,7 +305,10 @@ in
       ReadWritePaths = [ "/run/lock/lvm" ];
       ProtectHome = true;
       PrivateTmp = true;
-      RestrictAddressFamilies = [ "AF_INET" "AF_UNIX" ];
+      RestrictAddressFamilies = [
+        "AF_INET"
+        "AF_UNIX"
+      ];
     };
   };
 }

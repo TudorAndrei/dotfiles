@@ -90,10 +90,30 @@ in
   };
 
   systemd.tmpfiles.settings.cwaDirs = {
-    "${root}".d = { mode = "0755"; user = "tudor"; group = "users"; };
-    "${root}/config".d = { mode = "0755"; user = "tudor"; group = "users"; };
-    "${root}/ingest".d = { mode = "0775"; user = "tudor"; group = "users"; };
-    "${root}/library".d = { mode = "0755"; user = "tudor"; group = "users"; };
-    "${root}/shelfmark".d = { mode = "0755"; user = "tudor"; group = "users"; };
+    "${root}".d = {
+      mode = "0755";
+      user = "tudor";
+      group = "users";
+    };
+    "${root}/config".d = {
+      mode = "0755";
+      user = "tudor";
+      group = "users";
+    };
+    "${root}/ingest".d = {
+      mode = "0775";
+      user = "tudor";
+      group = "users";
+    };
+    "${root}/library".d = {
+      mode = "0755";
+      user = "tudor";
+      group = "users";
+    };
+    "${root}/shelfmark".d = {
+      mode = "0755";
+      user = "tudor";
+      group = "users";
+    };
   };
 }

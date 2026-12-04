@@ -6,7 +6,10 @@ in
   fileSystems.${music} = {
     device = "/dev/default/music-data";
     fsType = "ext4";
-    options = [ "nofail" "x-systemd.device-timeout=10s" ];
+    options = [
+      "nofail"
+      "x-systemd.device-timeout=10s"
+    ];
   };
 
   services.navidrome = {
@@ -30,7 +33,10 @@ in
         wantedBy = [ "srv-music.mount" ];
         before = [ "srv-music.mount" ];
         unitConfig.DefaultDependencies = false;
-        path = [ pkgs.lvm2 pkgs.e2fsprogs ];
+        path = [
+          pkgs.lvm2
+          pkgs.e2fsprogs
+        ];
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;

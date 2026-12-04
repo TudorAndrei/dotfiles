@@ -1,9 +1,11 @@
-_:
-{
+_: {
   # Digi DDNS tracks the home connection. The router must forward TCP 80/443
   # to this reserved laptop LAN address. Only the keyed LLM API is
   # exposed; administration remains on private Tailscale listeners.
-  networking.firewall.allowedTCPPorts = [ 80 443 ];
+  networking.firewall.allowedTCPPorts = [
+    80
+    443
+  ];
   services.caddy = {
     enable = true;
     virtualHosts."casapuiu.home.ro" = {

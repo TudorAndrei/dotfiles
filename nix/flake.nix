@@ -17,99 +17,132 @@
     cliproxyapi.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { nixpkgs, nixpkgs-stable, nixos-hardware, home-manager, home-manager-stable, ... }@inputs: let
-    system = "x86_64-linux";
-    unstable = import nixpkgs {
-      inherit system;
-      overlays = [
-        (_: _: { inherit (import inputs.nixpkgs-codex { inherit system; config.allowUnfree = true; }) codex; })
-      ];
-      config = {
-        allowUnfree = true;
-        android_sdk.accept_license = true;
-      };
-    };
-    cuda = import nixpkgs {
-      inherit system;
-      config = {
-        allowUnfree = true;
-        cudaSupport = true;
-      };
-    };
-    mkHome = { modules, rex }: home-manager.lib.homeManagerConfiguration {
-      pkgs = unstable;
-      extraSpecialArgs = { inherit unstable cuda; };
-      modules = [
-        ./home.nix
-        inputs.rex.homeManagerModules.default
-        {
-          programs.rex.sshGuard = false;
-          services.rex = { enable = true; } // rex;
-        }
-      ] ++ modules;
-    };
-    desktopHome = mkHome {
-      modules = [ ./comfyui.nix ./wsl-switches.nix ];
-      rex = {
-        extraListen = [ "http://100.70.0.10:7297" ];
-        tailscale = {
-          enable = true;
-          hostname = "pc-wsl";
-        };
-        allowAnonymous = true;
-      };
-    };
-    arbitVmHome = mkHome {
-      modules = [ ];
-      rex = {
-        extraListen = [ "tailnet://:7297" ];
-        extraArgs = [ "--tailnet-allow-identified" ];
-      };
-    };
-  in {
-    packages.${system} = {
-      inherit (unstable) nh;
-      tokenburnmarket = unstable.callPackage ./pkgs/tokenburnmarket { };
-      default = unstable.buildEnv {
-        name = "tudor-packages";
-        paths = import ./packages.nix { pkgs = unstable; };
-        pathsToLink = [ "/bin" ];
-      };
-    };
-    formatter.${system} = unstable.nixfmt-tree;
-    checks.${system}.lint = unstable.runCommand "nix-lint" {
-      nativeBuildInputs = [ unstable.statix unstable.deadnix ];
-    } ''
-      statix check ${./.}
-      deadnix --fail ${./.}
-      touch $out
-    '';
-    homeConfigurations = {
-      "tudor@parnaie" = desktopHome;
-      "tudor@arbit-vm" = arbitVmHome;
-      "user@rpi" = home-manager-stable.lib.homeManagerConfiguration {
-        pkgs = import nixpkgs-stable {
-          system = "aarch64-linux";
-          config.allowUnfreePredicate = pkg: nixpkgs-stable.lib.getName pkg == "ookla-speedtest";
-        };
-        modules = [ ./hosts/rpi/home.nix ];
-      };
-    };
-    nixosConfigurations = {
-      nixos-laptop =nixpkgs-stable.lib.nixosSystem {
+  outputs =
+    {
+      nixpkgs,
+      nixpkgs-stable,
+      nixos-hardware,
+      home-manager,
+      home-manager-stable,
+      ...
+    }@inputs:
+    let
+      system = "x86_64-linux";
+      unstable = import nixpkgs {
         inherit system;
-        specialArgs = { inherit unstable inputs; };
-        modules = [
-          # No exact MSI Raider GE66 12UGS profile exists upstream.
-          nixos-hardware.nixosModules.common-cpu-intel-cpu-only
-          nixos-hardware.nixosModules.common-pc-laptop
-          nixos-hardware.nixosModules.common-pc-ssd
-          "${nixos-hardware}/common/gpu/nvidia/ampere"
-          home-manager-stable.nixosModules.home-manager
-          ./hosts/nixos-laptop/configuration.nix
-          ./hosts/nixos-laptop/hardware-configuration.nix
+        overlays = [
+          (_: _: {
+            inherit
+              (import inputs.nixpkgs-codex {
+                inherit system;
+                config.allowUnfree = true;
+              })
+              codex
+              ;
+          })
         ];
+        config = {
+          allowUnfree = true;
+          android_sdk.accept_license = true;
+        };
+      };
+      cuda = import nixpkgs {
+        inherit system;
+        config = {
+          allowUnfree = true;
+          cudaSupport = true;
+        };
+      };
+      mkHome =
+        { modules, rex }:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = unstable;
+          extraSpecialArgs = { inherit unstable cuda; };
+          modules = [
+            ./home.nix
+            inputs.rex.homeManagerModules.default
+            {
+              programs.rex.sshGuard = false;
+              services.rex = {
+                enable = true;
+              }
+              // rex;
+            }
+          ]
+          ++ modules;
+        };
+      desktopHome = mkHome {
+        modules = [
+          ./comfyui.nix
+          ./wsl-switches.nix
+        ];
+        rex = {
+          extraListen = [ "http://100.70.0.10:7297" ];
+          tailscale = {
+            enable = true;
+            hostname = "pc-wsl";
+          };
+          allowAnonymous = true;
+        };
+      };
+      arbitVmHome = mkHome {
+        modules = [ ];
+        rex = {
+          extraListen = [ "tailnet://:7297" ];
+          extraArgs = [ "--tailnet-allow-identified" ];
+        };
+      };
+    in
+    {
+      packages.${system} = {
+        inherit (unstable) nh;
+        tokenburnmarket = unstable.callPackage ./pkgs/tokenburnmarket { };
+        default = unstable.buildEnv {
+          name = "tudor-packages";
+          paths = import ./packages.nix { pkgs = unstable; };
+          pathsToLink = [ "/bin" ];
+        };
+      };
+      formatter.${system} = unstable.nixfmt-tree;
+      checks.${system}.lint =
+        unstable.runCommand "nix-lint"
+          {
+            nativeBuildInputs = [
+              unstable.statix
+              unstable.deadnix
+            ];
+          }
+          ''
+            statix check ${./.}
+            deadnix --fail ${./.}
+            touch $out
+          '';
+      homeConfigurations = {
+        "tudor@parnaie" = desktopHome;
+        "tudor@arbit-vm" = arbitVmHome;
+        "user@rpi" = home-manager-stable.lib.homeManagerConfiguration {
+          pkgs = import nixpkgs-stable {
+            system = "aarch64-linux";
+            config.allowUnfreePredicate = pkg: nixpkgs-stable.lib.getName pkg == "ookla-speedtest";
+          };
+          modules = [ ./hosts/rpi/home.nix ];
+        };
+      };
+      nixosConfigurations = {
+        nixos-laptop = nixpkgs-stable.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit unstable inputs; };
+          modules = [
+            # No exact MSI Raider GE66 12UGS profile exists upstream.
+            nixos-hardware.nixosModules.common-cpu-intel-cpu-only
+            nixos-hardware.nixosModules.common-pc-laptop
+            nixos-hardware.nixosModules.common-pc-ssd
+            "${nixos-hardware}/common/gpu/nvidia/ampere"
+            home-manager-stable.nixosModules.home-manager
+            ./hosts/nixos-laptop/configuration.nix
+            ./hosts/nixos-laptop/hardware-configuration.nix
+          ];
+        };
       };
     };
-  };
 }

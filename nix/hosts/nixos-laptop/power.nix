@@ -1,5 +1,4 @@
-_:
-{
+_: {
   services = {
     # intel_pstate powersave still scales and boosts with hardware-managed P states.
     # One policy manager controls EPP and device runtime PM on AC and battery.

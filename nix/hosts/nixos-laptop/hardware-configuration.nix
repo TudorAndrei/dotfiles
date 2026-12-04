@@ -1,11 +1,29 @@
-{ config, lib, modulesPath, ... }:
+{
+  config,
+  lib,
+  modulesPath,
+  ...
+}:
 {
   imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
   boot = {
-    initrd.availableKernelModules = [ "xhci_pci" "thunderbolt" "nvme" "usb_storage" "sd_mod" ];
+    initrd.availableKernelModules = [
+      "xhci_pci"
+      "thunderbolt"
+      "nvme"
+      "usb_storage"
+      "sd_mod"
+    ];
     # Udev discovers the thin pool VG before the host's normal modules are loaded.
-    initrd.kernelModules = [ "dm_thin_pool" "dm_snapshot" ];
-    kernelModules = [ "kvm-intel" "dm_thin_pool" "dm_snapshot" ];
+    initrd.kernelModules = [
+      "dm_thin_pool"
+      "dm_snapshot"
+    ];
+    kernelModules = [
+      "kvm-intel"
+      "dm_thin_pool"
+      "dm_snapshot"
+    ];
   };
   services.lvm.boot.thin.enable = true;
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
@@ -18,7 +36,10 @@
   fileSystems."/boot" = {
     device = "/dev/disk/by-label/NIXOS-BOOT";
     fsType = "vfat";
-    options = [ "fmask=0077" "dmask=0077" ];
+    options = [
+      "fmask=0077"
+      "dmask=0077"
+    ];
   };
   fileSystems."/nix" = {
     device = "/dev/default/nix-store";

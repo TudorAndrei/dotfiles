@@ -1,4 +1,10 @@
-{ lib, pkgs, unstable, inputs, ... }:
+{
+  lib,
+  pkgs,
+  unstable,
+  inputs,
+  ...
+}:
 {
   programs.zsh.enable = true;
   programs.zsh.enableGlobalCompInit = false;
@@ -19,7 +25,10 @@
     extraSpecialArgs = { inherit unstable; };
     backupFileExtension = "hm-backup";
     users.tudor = {
-      imports = [ ../../home.nix inputs.rex.homeManagerModules.default ];
+      imports = [
+        ../../home.nix
+        inputs.rex.homeManagerModules.default
+      ];
       programs.nh.enable = lib.mkForce false;
       programs.rex.sshGuard = false;
       services.rex = {
@@ -31,7 +40,5 @@
       xdg.configFile."mise/config.toml".text = lib.mkAfter "activate_shims = false";
     };
   };
-
-
 
 }

@@ -1,23 +1,58 @@
 { config, unstable, ... }:
 let
-  link = path: config.lib.file.mkOutOfStoreSymlink
-    "${config.home.homeDirectory}/dotfiles/${path}";
+  link = path: config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/${path}";
 in
 {
   home = {
     username = "tudor";
     homeDirectory = "/home/tudor";
     stateVersion = "26.05";
-    packages = import ./packages.nix { pkgs = unstable; } ++ (with unstable; [
-      zsh mise starship eza zoxide fd ripgrep lazygit lazydocker tmux
-      fastfetch dust scc tokei ast-grep difftastic git-lfs tree-sitter
-      shfmt stylua taplo yamlfmt uv ruff go bun pnpm pandoc typst
-      yt-dlp rclone gnumake unzip btop htop
-      beam.packages.erlang_29.erlang beam.packages.erlang_29.elixir_1_20
-      agent-browser chromium cursor-cli
-      (writeShellScriptBin "agent" ''exec ${cursor-cli}/bin/cursor-agent "$@"'')
-      (callPackage ./pkgs/tokenburnmarket { })
-    ]);
+    packages =
+      import ./packages.nix { pkgs = unstable; }
+      ++ (with unstable; [
+        zsh
+        mise
+        starship
+        eza
+        zoxide
+        fd
+        ripgrep
+        lazygit
+        lazydocker
+        tmux
+        fastfetch
+        dust
+        scc
+        tokei
+        ast-grep
+        difftastic
+        git-lfs
+        tree-sitter
+        shfmt
+        stylua
+        taplo
+        yamlfmt
+        uv
+        ruff
+        go
+        bun
+        pnpm
+        pandoc
+        typst
+        yt-dlp
+        rclone
+        gnumake
+        unzip
+        btop
+        htop
+        beam.packages.erlang_29.erlang
+        beam.packages.erlang_29.elixir_1_20
+        agent-browser
+        chromium
+        cursor-cli
+        (writeShellScriptBin "agent" ''exec ${cursor-cli}/bin/cursor-agent "$@"'')
+        (callPackage ./pkgs/tokenburnmarket { })
+      ]);
     activation.zshStateDirs = config.lib.dag.entryAfter [ "writeBoundary" ] ''
       run mkdir -p -m 0700 "$HOME/.local/state/zsh" "$HOME/.local/share/zsh"
     '';

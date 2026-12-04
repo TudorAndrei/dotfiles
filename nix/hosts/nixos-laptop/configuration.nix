@@ -1,6 +1,32 @@
-{ lib, pkgs, unstable, inputs, ... }:
 {
-  imports = [ ./nvidia.nix ./power.nix ./media-public.nix ./immich.nix ./navidrome.nix ./calibre.nix ./readeck.nix ./radicale.nix ./app-storage.nix ./syncthing.nix ./music-assistant.nix ./speedtest-wifi.nix ./cliproxy.nix ./homepage.nix ./desktop.nix ./agents.nix ./terminal.nix ./android.nix ./lg-devmode.nix ];
+  lib,
+  pkgs,
+  unstable,
+  inputs,
+  ...
+}:
+{
+  imports = [
+    ./nvidia.nix
+    ./power.nix
+    ./media-public.nix
+    ./immich.nix
+    ./navidrome.nix
+    ./calibre.nix
+    ./readeck.nix
+    ./radicale.nix
+    ./app-storage.nix
+    ./syncthing.nix
+    ./music-assistant.nix
+    ./speedtest-wifi.nix
+    ./cliproxy.nix
+    ./homepage.nix
+    ./desktop.nix
+    ./agents.nix
+    ./terminal.nix
+    ./android.nix
+    ./lg-devmode.nix
+  ];
   boot.loader = {
     systemd-boot = {
       enable = true;
@@ -37,8 +63,14 @@
   nix = {
     package = pkgs.lixPackageSets.latest.lix;
     settings = {
-      experimental-features = [ "nix-command" "flakes" ];
-      trusted-users = [ "root" "@wheel" ];
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
+      trusted-users = [
+        "root"
+        "@wheel"
+      ];
       auto-optimise-store = true;
       max-jobs = 2;
       cores = 8;
@@ -55,7 +87,9 @@
       extraArgs = "--keep 3";
     };
   };
-  system.extraDependencies = map (input: input.outPath) (lib.attrValues (removeAttrs inputs [ "self" ]));
+  system.extraDependencies = map (input: input.outPath) (
+    lib.attrValues (removeAttrs inputs [ "self" ])
+  );
 
   systemd = {
     user = {
@@ -103,13 +137,19 @@
     };
     timers.battery-shutdown = {
       wantedBy = [ "timers.target" ];
-      timerConfig = { OnBootSec = "1min"; OnUnitActiveSec = "1min"; };
+      timerConfig = {
+        OnBootSec = "1min";
+        OnUnitActiveSec = "1min";
+      };
     };
   };
 
   users.users.tudor = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "networkmanager" ];
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+    ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDN3b2tmU8MBXGKl3FlFOoK4yXsY3MDjVlPqxntAfrNV tudor@parnaie"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICBeWyH8UVnqE8dq04cUany476fWr/nUECUgp/3U/fgG tudor@piticu.local"
@@ -148,15 +188,25 @@
     smartd.enable = true;
   };
   zramSwap.enable = true;
-  swapDevices = [{
-    device = "/var/lib/immich/swapfile";
-    size = 16 * 1024;
-    priority = 1;
-  }];
+  swapDevices = [
+    {
+      device = "/var/lib/immich/swapfile";
+      size = 16 * 1024;
+      priority = 1;
+    }
+  ];
 
   environment = {
     systemPackages = with pkgs; [
-      neovim git htop lvm2 rsync pciutils lm_sensors nvme-cli powertop
+      neovim
+      git
+      htop
+      lvm2
+      rsync
+      pciutils
+      lm_sensors
+      nvme-cli
+      powertop
       unstable.ladybird
     ];
     variables.EDITOR = "nvim";

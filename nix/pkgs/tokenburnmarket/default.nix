@@ -1,4 +1,11 @@
-{ lib, buildNpmPackage, fetchurl, jq, makeWrapper, nodejs_24 }:
+{
+  lib,
+  buildNpmPackage,
+  fetchurl,
+  jq,
+  makeWrapper,
+  nodejs_24,
+}:
 buildNpmPackage rec {
   pname = "tokenburnmarket";
   version = "0.5.0";
