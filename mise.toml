@@ -87,13 +87,13 @@ source = "configs/ssh/config.macos"
 mode = "symlink"
 variants = [{ os = "macos" }]
 
-[dotfiles."~/.config/omniwm/settings.toml"]
-source = "configs/omniwm/settings.toml"
+[dotfiles."~/.config/omniwm/settings.luau"]
+source = "configs/omniwm/settings.luau"
 mode = "symlink"
 variants = [{ os = "macos" }]
 
-[dotfiles."~/.config/omniwm/shell/shell.toml"]
-source = "configs/omniwm/shell/shell.toml"
+[dotfiles."~/.config/omniwm/shell/shell.luau"]
+source = "configs/omniwm/shell/shell.luau"
 mode = "symlink"
 variants = [{ os = "macos" }]
 
