@@ -34,6 +34,7 @@ in
           FLASK_PORT = "8084";
           FLASK_DEBUG = "false";
           BOOK_LANGUAGE = "en";
+          SUPPORTED_FORMATS = "epub,mobi,azw3,fb2,djvu,cbz,cbr,pdf";
           INGEST_DIR = "/cwa-book-ingest";
           AUTH_METHOD = "cwa";
           CWA_DB_PATH = "/auth/app.db";
