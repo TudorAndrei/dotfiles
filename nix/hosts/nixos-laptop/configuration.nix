@@ -27,16 +27,18 @@
     ./android.nix
     ./lg-devmode.nix
   ];
-  boot.loader = {
-    systemd-boot = {
-      enable = true;
-      configurationLimit = 10;
+  boot = {
+    loader = {
+      systemd-boot = {
+        enable = true;
+        configurationLimit = 10;
+      };
+      efi.canTouchEfiVariables = true;
     };
-    efi.canTouchEfiVariables = true;
+    tmp.useTmpfs = false;
+    tmp.cleanOnBoot = true;
+    binfmt.emulatedSystems = [ "aarch64-linux" ];
   };
-  boot.tmp.useTmpfs = false;
-  boot.tmp.cleanOnBoot = true;
-  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
   hardware.enableRedistributableFirmware = true;
 
   networking = {

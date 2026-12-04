@@ -68,6 +68,7 @@ in
       libxrandr
     ]);
   services.envfs.enable = true;
+  services.gnome.gnome-keyring.enable = true;
   users.users.tudor.linger = true;
   environment.localBinInPath = true;
 
@@ -87,54 +88,55 @@ in
     (unstable.callPackage ../../pkgs/tokenburnmarket { })
   ];
 
-  systemd.oomd.enableUserSlices = true;
+  systemd = {
+    oomd.enableUserSlices = true;
 
-  systemd.user.slices.app-t3code = {
-    description = "T3 Code agents";
-    sliceConfig = {
-      MemoryMax = "12G";
-      MemorySwapMax = "16G";
-      ManagedOOMMemoryPressure = "kill";
-      ManagedOOMMemoryPressureLimit = "80%";
+    user.slices.app-t3code = {
+      description = "T3 Code agents";
+      sliceConfig = {
+        MemoryMax = "12G";
+        MemorySwapMax = "16G";
+        ManagedOOMMemoryPressure = "kill";
+        ManagedOOMMemoryPressureLimit = "80%";
+      };
     };
-  };
 
-  systemd.user.units."t3code-.scope" = {
-    overrideStrategy = "asDropin";
-    text = ''
-      [Scope]
-      MemoryMax=11G
-    '';
-  };
-
-  systemd.user.services.t3code = {
-    overrideStrategy = "asDropin";
-    environment.AGENT_BROWSER_IDLE_TIMEOUT_MS = "600000";
-    serviceConfig = {
-      MemoryHigh = "2500M";
-      MemoryMax = "3G";
-      MemorySwapMax = "512M";
+    user.units."t3code-.scope" = {
+      overrideStrategy = "asDropin";
+      text = ''
+        [Scope]
+        MemoryMax=11G
+      '';
     };
-  };
 
-  services.gnome.gnome-keyring.enable = true;
-  systemd.user.services.keyring-unlock = {
-    description = "Start the passwordless login keyring";
-    wantedBy = [ "default.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStart = "${pkgs.bash}/bin/bash -c 'printf \"\" | ${pkgs.gnome-keyring}/bin/gnome-keyring-daemon --unlock --components=secrets'";
+    user.services.t3code = {
+      overrideStrategy = "asDropin";
+      environment.AGENT_BROWSER_IDLE_TIMEOUT_MS = "600000";
+      serviceConfig = {
+        MemoryHigh = "2500M";
+        MemoryMax = "3G";
+        MemorySwapMax = "512M";
+      };
     };
-  };
 
-  systemd.tmpfiles.rules = [
-    "d /home/tudor/.local/share/keyrings 0700 tudor users -"
-    "f /home/tudor/.local/share/keyrings/default 0600 tudor users - login"
-    "C /home/tudor/.local/share/keyrings/login.keyring 0600 tudor users - ${loginKeyring}"
-    "d /home/tudor/.claude 0700 tudor users -"
-    "L+ /home/tudor/.claude/settings.json - - - - ${claudeSettings}"
-    "d /home/tudor/.codex-cliproxy 0700 tudor users -"
-    "C /home/tudor/.codex-cliproxy/config.toml 0600 tudor users - ${codexConfig}"
-  ];
+    user.services.keyring-unlock = {
+      description = "Start the passwordless login keyring";
+      wantedBy = [ "default.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${pkgs.bash}/bin/bash -c 'printf \"\" | ${pkgs.gnome-keyring}/bin/gnome-keyring-daemon --unlock --components=secrets'";
+      };
+    };
+
+    tmpfiles.rules = [
+      "d /home/tudor/.local/share/keyrings 0700 tudor users -"
+      "f /home/tudor/.local/share/keyrings/default 0600 tudor users - login"
+      "C /home/tudor/.local/share/keyrings/login.keyring 0600 tudor users - ${loginKeyring}"
+      "d /home/tudor/.claude 0700 tudor users -"
+      "L+ /home/tudor/.claude/settings.json - - - - ${claudeSettings}"
+      "d /home/tudor/.codex-cliproxy 0700 tudor users -"
+      "C /home/tudor/.codex-cliproxy/config.toml 0600 tudor users - ${codexConfig}"
+    ];
+  };
 }
