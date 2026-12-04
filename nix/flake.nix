@@ -59,7 +59,7 @@
         allowAnonymous = true;
       };
     };
-    andreiPcHome = mkHome {
+    arbitVmHome = mkHome {
       modules = [ ];
       rex.tailscale = {
         enable = true;
@@ -86,7 +86,7 @@
     '';
     homeConfigurations = {
       "tudor@parnaie" = desktopHome;
-      "tudor@andrei-pc" = andreiPcHome;
+      "tudor@arbit-vm" = arbitVmHome;
       "user@rpi" = home-manager-stable.lib.homeManagerConfiguration {
         pkgs = import nixpkgs-stable {
           system = "aarch64-linux";
