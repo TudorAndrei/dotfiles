@@ -61,9 +61,9 @@
     };
     arbitVmHome = mkHome {
       modules = [ ];
-      rex.tailscale = {
-        enable = true;
-        hostname = "andrei-pc";
+      rex = {
+        extraListen = [ "tailnet://:7297" ];
+        extraArgs = [ "--tailnet-allow-identified" ];
       };
     };
   in {
