@@ -1,4 +1,6 @@
-KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com
+Match exec "test \"$(uname)\" = Darwin"
+    KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com
+Match all
 
 Include ~/.orbstack/ssh/config
 Include ~/.ssh/config.local
