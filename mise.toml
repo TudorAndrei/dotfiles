@@ -82,6 +82,11 @@ AppleMenuBarVisibleInFullscreen = true
 "~/.claude/CLAUDE.md" = { source = "configs/claude/CLAUDE.md.tera", mode = "template" }
 "~/.codex/AGENTS.md" = { source = "configs/codex/AGENTS.md.tera", mode = "template" }
 
+[dotfiles."~/.ssh/config.macos"]
+source = "configs/ssh/config.macos"
+mode = "symlink"
+variants = [{ os = "macos" }]
+
 [dotfiles."~/.config/omniwm/settings.toml"]
 source = "configs/omniwm/settings.toml"
 mode = "symlink"
