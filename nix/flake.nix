@@ -76,7 +76,7 @@
         pathsToLink = [ "/bin" ];
       };
     };
-    formatter.${system} = unstable.nixfmt;
+    formatter.${system} = unstable.nixfmt-tree;
     checks.${system}.lint = unstable.runCommand "nix-lint" {
       nativeBuildInputs = [ unstable.statix unstable.deadnix ];
     } ''
