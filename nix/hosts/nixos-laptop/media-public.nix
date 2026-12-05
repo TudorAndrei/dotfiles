@@ -1,5 +1,4 @@
-{ unstable, ... }:
-{
+_: {
   # Digi DDNS tracks the home connection. The router must forward TCP 80/443
   # to this reserved laptop LAN address. Only the keyed LLM API is
   # exposed; administration remains on private Tailscale listeners.
@@ -9,7 +8,6 @@
   ];
   services.caddy = {
     enable = true;
-    package = unstable.caddy;
     virtualHosts."casapuiu.home.ro" = {
       listenAddresses = [ "192.168.0.244" ];
       # The URL carries the access key; do not log request URLs.

@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixos-hardware.url = "github:NixOS/nixos-hardware";
-    nixos-hardware.inputs.nixpkgs.follows = "nixpkgs-stable";
+    nixos-hardware.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     home-manager-stable.url = "github:nix-community/home-manager/release-26.05";
@@ -118,7 +118,7 @@
         };
       };
       nixosConfigurations = {
-        nixos-laptop = nixpkgs-stable.lib.nixosSystem {
+        nixos-laptop = nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit unstable inputs; };
           modules = [
@@ -127,7 +127,7 @@
             nixos-hardware.nixosModules.common-pc-laptop
             nixos-hardware.nixosModules.common-pc-ssd
             "${nixos-hardware}/common/gpu/nvidia/ampere"
-            home-manager-stable.nixosModules.home-manager
+            home-manager.nixosModules.home-manager
             inputs.quadlet-nix.nixosModules.quadlet
             ./hosts/nixos-laptop/configuration.nix
             ./hosts/nixos-laptop/hardware-configuration.nix

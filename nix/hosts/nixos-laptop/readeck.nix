@@ -1,8 +1,6 @@
-{ unstable, ... }:
-{
+_: {
   services.readeck = {
     enable = true;
-    package = unstable.readeck;
     environmentFile = "/etc/readeck/secret.env";
     settings = {
       main = {

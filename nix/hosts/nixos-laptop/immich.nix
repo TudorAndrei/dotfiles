@@ -1,4 +1,4 @@
-{ unstable, pkgs, ... }:
+{ pkgs, ... }:
 {
   # Keep the photo library on its own 200 GiB thin volume.
   systemd.services.immich-storage = {
@@ -32,7 +32,6 @@
 
   services.immich = {
     enable = true;
-    package = unstable.immich;
     host = "0.0.0.0";
     openFirewall = false;
   };

@@ -1,11 +1,10 @@
-{ unstable, ... }:
+_:
 let
   host = "radicale-qtcf5tycnltehcucwprnce4c.tudorandrei.xyz";
 in
 {
   services.radicale = {
     enable = true;
-    package = unstable.radicale;
     settings = {
       server = {
         hosts = [ "127.0.0.1:5232" ];

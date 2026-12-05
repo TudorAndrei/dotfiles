@@ -171,7 +171,6 @@
     };
     tailscale = {
       enable = true;
-      package = unstable.tailscale;
       openFirewall = true;
       # Keep host Internet DNS on NetworkManager's router resolver. Tailscale
       # still supplies private routing; client devices can use MagicDNS.
@@ -185,7 +184,7 @@
       IdleAction = "ignore";
     };
     fstrim.enable = true;
-    journald.extraConfig = "SystemMaxUse=512M";
+    journald.settings.Journal.SystemMaxUse = "512M";
     lvm.dmeventd.enable = true;
     smartd.enable = true;
   };

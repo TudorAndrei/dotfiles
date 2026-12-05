@@ -52,7 +52,6 @@ in
     kotlin.daemon.jvmargs=-Xmx1g -XX:MaxMetaspaceSize=384m
     android.lint.jvmargs=-Xmx1g
   '';
-  systemd.user.extraConfig = ''
-    DefaultEnvironment="ANDROID_HOME=${sdkRoot}" "ANDROID_SDK_ROOT=${sdkRoot}" "JAVA_HOME=${jdk}/lib/openjdk" "JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=25"
-  '';
+  systemd.user.settings.Manager.DefaultEnvironment =
+    ''"ANDROID_HOME=${sdkRoot}" "ANDROID_SDK_ROOT=${sdkRoot}" "JAVA_HOME=${jdk}/lib/openjdk" "JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=25"'';
 }
