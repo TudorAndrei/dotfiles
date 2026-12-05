@@ -16,7 +16,10 @@ in
     gpu.enable = false;
   };
   programs.home-manager.enable = true;
-  programs.nh.enable = true;
+  programs.nh = {
+    enable = true;
+    flake = "/home/user/dotfiles/nix";
+  };
 
   systemd.user.services.squeezelite = {
     Unit = {
