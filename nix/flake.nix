@@ -12,7 +12,6 @@
     home-manager-stable.inputs.nixpkgs.follows = "nixpkgs-stable";
     rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
     rex.inputs.nixpkgs.follows = "nixpkgs";
-    nixpkgs-codex.url = "github:NixOS/nixpkgs/nixos-unstable";
     cliproxyapi.url = "github:omarcresp/cliproxyapi-flake";
     quadlet-nix.url = "github:SEIAROTg/quadlet-nix";
     cliproxyapi.inputs.nixpkgs.follows = "nixpkgs";
@@ -31,17 +30,6 @@
       system = "x86_64-linux";
       unstable = import nixpkgs {
         inherit system;
-        overlays = [
-          (_: _: {
-            inherit
-              (import inputs.nixpkgs-codex {
-                inherit system;
-                config.allowUnfree = true;
-              })
-              codex
-              ;
-          })
-        ];
         config = {
           allowUnfree = true;
           android_sdk.accept_license = true;
