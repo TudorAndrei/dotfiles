@@ -201,7 +201,6 @@
     systemPackages = with pkgs; [
       neovim
       git
-      htop
       lvm2
       rsync
       pciutils
