@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796275384,
-        "narHash": "sha256-kJyM3xbKBrECQcQ9OYbQVjXHZlnJIlxndtRTXWMrIo8=",
+        "lastModified": 1796364834,
+        "narHash": "sha256-9U6XY/L3kZuoOVNMTMK7Jn2FAeeNddJmrOfK9GlsfyM=",
         "owner": "omarcresp",
         "repo": "cliproxyapi-flake",
-        "rev": "6bc3e045606b50c1931a418e3226972705fdeefb",
+        "rev": "8953cf4b0498b6f3bc82cedf458a3fd7d06d3769",
         "type": "github"
       },
       "original": {
