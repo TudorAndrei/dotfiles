@@ -1,6 +1,6 @@
 { pkgs, ... }:
 let
-  jack = "alsa_output.platform-fe00b840.mailbox.stereo-fallback";
+  jackCard = "alsa_card.platform-fe00b840.mailbox";
   hdmi = "alsa_output.platform-fef00700.hdmi.hdmi-stereo";
 in
 {
@@ -27,17 +27,30 @@ in
   };
 
   systemd.user.services.squeezelite = {
-    Unit = {
-      Description = "Squeezelite player for Music Assistant";
-      After = [ "pipewire-pulse.service" ];
-      Wants = [ "pipewire-pulse.service" ];
-    };
+    Unit.Description = "Squeezelite player for Music Assistant";
     Service = {
-      ExecStart = "${pkgs.squeezelite-pulse}/bin/squeezelite-pulse -n rpi -o ${jack}";
+      ExecStartPre = "-/usr/bin/amixer -q -c Headphones sset PCM 0dB unmute";
+      ExecStart = "${pkgs.squeezelite}/bin/squeezelite -n rpi -o hw:CARD=Headphones,DEV=0 -R vE -C 5";
       Restart = "always";
       RestartSec = 5;
     };
     Install.WantedBy = [ "default.target" ];
+  };
+
+  xdg.configFile = {
+    "wireplumber/wireplumber.conf.d/51-squeezelite-jack.conf".text = ''
+      monitor.alsa.rules = [
+        {
+          matches = [ { device.name = "${jackCard}" } ]
+          actions = { update-props = { device.disabled = true } }
+        }
+      ]
+    '';
+    "pipewire/pipewire.conf.d/10-sample-rates.conf".text = ''
+      context.properties = {
+        default.clock.allowed-rates = [ 44100 48000 88200 96000 ]
+      }
+    '';
   };
 
   systemd.user.services.living-room-hdmi-audio = {
