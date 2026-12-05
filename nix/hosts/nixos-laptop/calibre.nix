@@ -14,13 +14,13 @@ in
     package = unstable.podman;
   };
 
-  virtualisation.oci-containers = {
-    backend = "podman";
-    containers = {
-      calibre-web-automated = {
+  virtualisation.quadlet.containers = {
+    calibre-web-automated = {
+      containerConfig = {
         image = "docker.io/crocodilestick/calibre-web-automated:latest";
+        name = "calibre-web-automated";
         pull = "newer";
-        environment = ids;
+        environments = ids;
         environmentFiles = [ "/etc/cwa/hardcover.env" ];
         volumes = [
           "${root}/config:/config"
@@ -28,12 +28,20 @@ in
           "${root}/library:/calibre-library"
           "/etc/cwa/custom-cont-init.d:/custom-cont-init.d:ro"
         ];
-        ports = [ "${tailnetIp}:8089:8083" ];
+        publishPorts = [ "${tailnetIp}:8089:8083" ];
       };
-      shelfmark = {
+      unitConfig = {
+        Wants = [ "tailscaled.service" ];
+        After = [ "tailscaled.service" ];
+        ConditionPathExists = [ "/etc/cwa/hardcover.env" ];
+      };
+    };
+    shelfmark = {
+      containerConfig = {
         image = "ghcr.io/calibrain/shelfmark:latest";
+        name = "shelfmark";
         pull = "newer";
-        environment = ids // {
+        environments = ids // {
           FLASK_PORT = "8084";
           FLASK_DEBUG = "false";
           BOOK_LANGUAGE = "en";
@@ -52,8 +60,16 @@ in
           "${root}/config:/auth:ro"
           "${root}/ingest:/cwa-book-ingest"
         ];
-        ports = [ "${tailnetIp}:8090:8084" ];
-        dependsOn = [ "calibre-web-automated" ];
+        publishPorts = [ "${tailnetIp}:8090:8084" ];
+      };
+      unitConfig = {
+        Wants = [ "tailscaled.service" ];
+        Requires = [ "calibre-web-automated.service" ];
+        After = [
+          "tailscaled.service"
+          "calibre-web-automated.service"
+        ];
+        ConditionPathExists = [ "/etc/cwa/hardcover.env" ];
       };
     };
   };
@@ -79,19 +95,6 @@ in
         fi
       done
     '';
-  };
-
-  systemd.services = {
-    podman-calibre-web-automated = {
-      wants = [ "tailscaled.service" ];
-      after = [ "tailscaled.service" ];
-      unitConfig.ConditionPathExists = [ "/etc/cwa/hardcover.env" ];
-    };
-    podman-shelfmark = {
-      wants = [ "tailscaled.service" ];
-      after = [ "tailscaled.service" ];
-      unitConfig.ConditionPathExists = [ "/etc/cwa/hardcover.env" ];
-    };
   };
 
   systemd.tmpfiles.settings.cwaDirs = {

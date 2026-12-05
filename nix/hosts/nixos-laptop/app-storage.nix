@@ -16,8 +16,8 @@ let
       size = "50G";
       path = "/var/lib/cwa";
       services = [
-        "podman-calibre-web-automated"
-        "podman-shelfmark"
+        "calibre-web-automated"
+        "shelfmark"
       ];
       marker = "/var/lib/cwa/config/app.db";
     };

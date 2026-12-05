@@ -14,6 +14,7 @@
     rex.inputs.nixpkgs.follows = "nixpkgs";
     nixpkgs-codex.url = "github:NixOS/nixpkgs/nixos-unstable";
     cliproxyapi.url = "github:omarcresp/cliproxyapi-flake";
+    quadlet-nix.url = "github:SEIAROTg/quadlet-nix";
     cliproxyapi.inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -139,6 +140,7 @@
             nixos-hardware.nixosModules.common-pc-ssd
             "${nixos-hardware}/common/gpu/nvidia/ampere"
             home-manager-stable.nixosModules.home-manager
+            inputs.quadlet-nix.nixosModules.quadlet
             ./hosts/nixos-laptop/configuration.nix
             ./hosts/nixos-laptop/hardware-configuration.nix
           ];
