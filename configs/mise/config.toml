@@ -82,7 +82,7 @@ cloudflare-cf = "latest"
 "github:TudorAndrei/muzik" = { version = "latest", matching = "muzik-cli" }
 "npm:@alchemy/cli" = "0.22.0"
 "github:Ovyerus/bandsnatch" = "latest"
-"github:webosbrew/ares-cli-rs" = "latest"
+"github:webosbrew/ares-cli-rs" = { version = "latest", os = ["macos"] }
 "npm:likec4" = "latest"
 tokei = "latest"
 rclone = "latest"
