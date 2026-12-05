@@ -30,7 +30,7 @@ in
     Unit.Description = "Squeezelite player for Music Assistant";
     Service = {
       ExecStartPre = "-/usr/bin/amixer -q -c Headphones sset PCM 0dB unmute";
-      ExecStart = "${pkgs.squeezelite}/bin/squeezelite -n rpi -o hw:CARD=Headphones,DEV=0 -R vE -C 5";
+      ExecStart = "${pkgs.squeezelite}/bin/squeezelite -n rpi -m dc:a6:32:a4:f3:db -o hw:CARD=Headphones,DEV=0 -R vE -C 5";
       Restart = "always";
       RestartSec = 5;
     };
