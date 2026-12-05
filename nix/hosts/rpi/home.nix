@@ -1,6 +1,7 @@
 { pkgs, ... }:
 let
   jack = "alsa_output.platform-fe00b840.mailbox.stereo-fallback";
+  hdmi = "alsa_output.platform-fef00700.hdmi.hdmi-stereo";
 in
 {
   imports = [ ./speedtest.nix ];
@@ -42,25 +43,15 @@ in
   systemd.user.services.living-room-hdmi-audio = {
     Unit = {
       Description = "Select the TV HDMI audio output";
-      After = [
-        "pipewire.service"
-        "wireplumber.service"
-      ];
+      After = [ "wireplumber.service" ];
+      Requires = [ "wireplumber.service" ];
     };
     Service = {
       Type = "oneshot";
       RemainAfterExit = true;
-      ExecStart = "${pkgs.writeShellScript "living-room-select-hdmi-audio" ''
-        for _ in $(seq 40); do
-          id=$(/usr/bin/wpctl status -n | sed -n '/Sinks:/,/Sources:/p' | grep -m1 '${jack}' | grep -oE '[0-9]+\.' | tr -d .)
-          if [ -n "$id" ]; then
-            exec /usr/bin/wpctl set-default "$id"
-          fi
-          sleep 0.5
-        done
-        echo "The HDMI audio output is not available." >&2
-        exit 1
-      ''}";
+      ExecStart = "/usr/bin/pw-metadata -n default 0 default.configured.audio.sink '{ \"name\": \"${hdmi}\" }' Spa:String:JSON";
+      Restart = "on-failure";
+      RestartSec = 2;
     };
     Install.WantedBy = [ "default.target" ];
   };
