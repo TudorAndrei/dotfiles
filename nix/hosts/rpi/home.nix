@@ -1,6 +1,6 @@
 { pkgs, ... }:
 let
-  jackCard = "alsa_card.platform-fe00b840.mailbox";
+  jack = "alsa_output.platform-fe00b840.mailbox.stereo-fallback";
   hdmi = "alsa_output.platform-fef00700.hdmi.hdmi-stereo";
 in
 {
@@ -30,7 +30,7 @@ in
     Unit.Description = "Squeezelite player for Music Assistant";
     Service = {
       ExecStartPre = "-/usr/bin/amixer -q -c Headphones sset PCM 0dB unmute";
-      ExecStart = "${pkgs.squeezelite}/bin/squeezelite -n rpi -m dc:a6:32:a4:f3:db -o hw:CARD=Headphones,DEV=0 -R vE -C 5";
+      ExecStart = "${pkgs.squeezelite}/bin/squeezelite -n rpi -m dc:a6:32:a4:f3:db -o hw:CARD=Headphones,DEV=0 -R vE -C 1";
       Restart = "always";
       RestartSec = 5;
     };
@@ -38,11 +38,23 @@ in
   };
 
   xdg.configFile = {
-    "wireplumber/wireplumber.conf.d/51-squeezelite-jack.conf".text = ''
+    "wireplumber/wireplumber.conf.d/51-speaker-jack.conf".text = ''
       monitor.alsa.rules = [
         {
-          matches = [ { device.name = "${jackCard}" } ]
-          actions = { update-props = { device.disabled = true } }
+          matches = [ { node.name = "${jack}" } ]
+          actions = { update-props = { session.suspend-timeout-seconds = 1 } }
+        }
+      ]
+      monitor.bluez.rules = [
+        {
+          matches = [ { node.name = "~bluez_input.*" } ]
+          actions = {
+            update-props = {
+              bluez5.media-source-role = "playback"
+              target.object = "${jack}"
+              node.dont-fallback = true
+            }
+          }
         }
       ]
     '';
@@ -51,6 +63,25 @@ in
         default.clock.allowed-rates = [ 44100 48000 88200 96000 ]
       }
     '';
+  };
+
+  systemd.user.services.bluetooth-speaker = {
+    Unit = {
+      Description = "Accept Bluetooth audio from phones";
+      After = [ "wireplumber.service" ];
+    };
+    Service = {
+      ExecStartPre = [
+        "/usr/bin/bluetoothctl power on"
+        "/usr/bin/bluetoothctl discoverable-timeout 0"
+        "/usr/bin/bluetoothctl discoverable on"
+        "/usr/bin/bluetoothctl pairable on"
+      ];
+      ExecStart = "${pkgs.bluez-tools}/bin/bt-agent -c NoInputNoOutput";
+      Restart = "always";
+      RestartSec = 5;
+    };
+    Install.WantedBy = [ "default.target" ];
   };
 
   systemd.user.services.living-room-hdmi-audio = {
