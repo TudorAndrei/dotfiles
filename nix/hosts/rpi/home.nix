@@ -45,6 +45,11 @@ in
           actions = { update-props = { session.suspend-timeout-seconds = 1 } }
         }
       ]
+      monitor.bluez.properties = {
+        bluez5.enable-sbc-xq = true
+        bluez5.codecs = [ aptx_hd aptx sbc_xq sbc ]
+        bluez5.roles = [ a2dp_sink a2dp_source avrcp ]
+      }
       monitor.bluez.rules = [
         {
           matches = [ { node.name = "~bluez_input.*" } ]
