@@ -1,4 +1,4 @@
-_:
+{ lib, ... }:
 let
   root = "/var/lib/cwa";
   tailnetIp = "100.121.29.45";
@@ -10,6 +10,7 @@ let
 in
 {
   virtualisation.podman.enable = true;
+  systemd.sockets.podman.wantedBy = lib.mkForce [ ];
 
   virtualisation.quadlet.containers = {
     calibre-web-automated = {
