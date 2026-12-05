@@ -16,6 +16,10 @@ in
     gpu.enable = false;
   };
   programs.home-manager.enable = true;
+  programs.gh = {
+    enable = true;
+    settings.git_protocol = "ssh";
+  };
   programs.nh = {
     enable = true;
     flake = "/home/user/dotfiles/nix";
