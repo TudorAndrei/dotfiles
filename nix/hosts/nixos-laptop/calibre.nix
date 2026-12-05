@@ -1,4 +1,4 @@
-_:
+{ unstable, ... }:
 let
   root = "/var/lib/cwa";
   tailnetIp = "100.121.29.45";
@@ -9,7 +9,10 @@ let
   };
 in
 {
-  virtualisation.podman.enable = true;
+  virtualisation.podman = {
+    enable = true;
+    package = unstable.podman;
+  };
 
   virtualisation.oci-containers = {
     backend = "podman";
@@ -57,6 +60,7 @@ in
 
   services.cloudflared = {
     enable = true;
+    package = unstable.cloudflared;
     tunnels."9721dbe1-13f0-4ed5-8015-8f53506d2b43" = {
       credentialsFile = "/etc/cloudflared/nixos-laptop.json";
       ingress."calibre.tudorandrei.xyz" = "http://${tailnetIp}:8089";

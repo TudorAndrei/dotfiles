@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  unstable,
+  ...
+}:
 let
   tailnetHost = "100.121.29.45";
   pcHost = "100.70.0.10";
@@ -15,6 +20,7 @@ in
 {
   services.homepage-dashboard = {
     enable = true;
+    package = unstable.homepage-dashboard;
     listenPort = 8083;
     openFirewall = false;
     allowedHosts = "${tailnetHost}:8083,localhost:8083,127.0.0.1:8083";
