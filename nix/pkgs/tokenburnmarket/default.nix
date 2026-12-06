@@ -21,7 +21,7 @@ buildNpmPackage rec {
     mv package.json.new package.json
     cp ${./package-lock.json} package-lock.json
   '';
-  npmDepsHash = "sha256-Y5MLD3fgmL1+T1LTmuXJXT2rgR/GcK6O/BxpLr+CfXk=";
+  npmDepsHash = "sha256-QvgXr6C0X/RJJDVNXHEVNZlHqcDUcOGD5n2AL+sMG7M=";
   dontNpmBuild = true;
   postInstall = ''
     wrapProgram $out/bin/tokenburnmarket --prefix PATH : ${lib.makeBinPath [ nodejs_24 ]}
