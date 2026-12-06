@@ -77,7 +77,6 @@ cloudflare-cf = "latest"
 "github:fosrl/cli" = { version = "latest", bin = "pangolin" }
 "github:TudorAndrei/ste-cli" = "latest"
 "npm:tokenburnmarket" = "latest"
-"github:TudorAndrei/criv" = "latest"
 "github:TudorAndrei/muzik" = { version = "latest", matching = "muzik-cli" }
 "github:Ovyerus/bandsnatch" = "latest"
 "npm:likec4" = "latest"
