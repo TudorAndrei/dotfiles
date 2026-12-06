@@ -18,7 +18,6 @@ github-cli = "latest"
 "github:microsoft/vscode-js-debug" = { version = "latest", asset_pattern = "js-debug-dap-*.tar.gz" }
 "github:docker/docker-language-server" = { version = "latest", rename_exe = "docker-language-server" }
 hadolint = "latest"
-hunkdiff = "latest"
 lazydocker = "latest"
 lazygit = "latest"
 lua = "5.1"
