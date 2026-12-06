@@ -30,14 +30,16 @@ defaults write com.superlogical.rex RexAppUpdateAutomation -string download
 defaults write com.superlogical.rex rex.server.automatic-restart-enabled -bool false
 
 echo ""
-echo "==> Starting noTunes at login..."
-if [ -d /Applications/noTunes.app ]; then
-    if ! osascript -e 'tell application "System Events" to get the name of every login item' | grep -q noTunes; then
-        osascript -e 'tell application "System Events" to make login item at end with properties {path:"/Applications/noTunes.app", hidden:true}' >/dev/null
+echo "==> Adding login items..."
+for app in noTunes Pangolin; do
+    if [ -d "/Applications/$app.app" ]; then
+        if ! osascript -e 'tell application "System Events" to get the name of every login item' | grep -q "$app"; then
+            osascript -e "tell application \"System Events\" to make login item at end with properties {path:\"/Applications/$app.app\", hidden:true}" >/dev/null
+        fi
+    else
+        echo "    $app not found, skipping"
     fi
-else
-    echo "    noTunes not found, skipping"
-fi
+done
 
 echo ""
 echo "==> Setting up the Rex config and the leaf plugin..."
