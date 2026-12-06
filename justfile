@@ -151,7 +151,7 @@ packages:
         brew update
         failed=()
         NONINTERACTIVE=1 brew upgrade --formula --yes || failed+=("formulae")
-        for cask in $(brew outdated --cask --quiet); do
+        for cask in $(brew outdated --cask --greedy --quiet); do
           NONINTERACTIVE=1 brew upgrade --cask --yes "$cask" || failed+=("$cask")
         done
         if [ ${#failed[@]} -gt 0 ]; then
