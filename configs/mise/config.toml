@@ -15,7 +15,6 @@ fzf = "latest"
 git-lfs = "latest"
 github-cli = "latest"
 "github:anthropics/claude-code" = "latest"
-"github:boyter/scc" = "latest"
 "github:lucasgelfond/zerobrew" = { version = "latest", matching = "zb-", rename_exe = "zb" }
 "github:microsoft/vscode-js-debug" = { version = "latest", asset_pattern = "js-debug-dap-*.tar.gz" }
 "github:docker/docker-language-server" = { version = "latest", rename_exe = "docker-language-server" }
