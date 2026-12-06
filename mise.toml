@@ -233,7 +233,6 @@ variants = [{ os = "linux" }]
 "brew-cask:stremio" = { os = "macos" }
 "brew-cask:syncthing-app" = { os = "macos" }
 "brew-cask:tailscale-app" = { os = "macos" }
-"brew-cask:twingate" = { os = "macos" }
 "brew-cask:vicinae" = { os = "macos" }
 "brew-cask:visual-studio-code" = { os = "macos" }
 "brew-cask:vorssaint" = { os = "macos" }
