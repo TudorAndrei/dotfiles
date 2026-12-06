@@ -287,6 +287,11 @@ id = "0E1C5D2A-7B3F-4C8E-9A61-5F2D8B4E7C10"
 layout = "tile"
 
 [[appRules]]
+bundleId = "com.FluidApp.app"
+id = "5E47584E-2F34-4130-9357-91431F3AE1AF"
+layout = "tile"
+
+[[appRules]]
 bundleId = "org.mozilla.firefox"
 id = "005C00D3-F665-47F8-BDAE-D80790E9E46B"
 minHeight = 120.0
