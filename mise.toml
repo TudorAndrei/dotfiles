@@ -65,6 +65,7 @@ AppleMenuBarVisibleInFullscreen = true
 "~/.config/nvim" = { source = "nvim", mode = "symlink" }
 "~/.config/starship.toml" = { source = "configs/starship/starship.toml", mode = "symlink" }
 "~/.config/mise/config.toml" = { source = "configs/mise/config.toml", mode = "symlink" }
+"~/.config/mise/nvim.mise.toml" = { source = "configs/mise/nvim.mise.toml", mode = "symlink" }
 "~/.config/vicinae" = { source = "configs/vicinae", mode = "symlink" }
 "~/.gitconfig" = { source = "gitconfig/gitconfig", mode = "symlink" }
 "~/.gitignore_global" = { source = "gitconfig/gitignore_global", mode = "symlink" }
