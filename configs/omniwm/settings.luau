@@ -219,7 +219,7 @@ local settings: OmniWMSettings = {
     },
     general = {
         animationSpeed = 1,
-        animationsEnabled = true,
+        animationsEnabled = false,
         defaultLayoutType = "dwindle",
         hotkeysEnabled = true,
         hyperKeyModifiers = "Control+Option+Shift+Command",
@@ -1280,7 +1280,7 @@ local settings: OmniWMSettings = {
     mouseWarp = {
         constrainToArrangement = false,
         crossingAlignment = "proportional",
-        enabled = true,
+        enabled = false,
         margin = 1,
     },
     niri = {
@@ -1365,8 +1365,8 @@ local settings: OmniWMSettings = {
     shellPermissions = {
         programs = {},
         services = {
-            lyrics = true,
-            weather = true,
+            lyrics = false,
+            weather = false,
         },
         widgets = {},
     },
@@ -1379,8 +1379,18 @@ local settings: OmniWMSettings = {
         useWorkspaceId = false,
     },
     statusMenu = {
-        hiddenControls = {},
-        hiddenMenuItems = {},
+        hiddenControls = {
+            "bordersEnabled",
+            "preventSleepEnabled",
+            "workspaceBarEnabled",
+        },
+        hiddenMenuItems = {
+            "checkForUpdates",
+            "diagnostics",
+            "helpLinks",
+            "openShellFolder",
+            "sponsors",
+        },
         showControlHelp = true,
         showControls = true,
         showMenuItems = true,

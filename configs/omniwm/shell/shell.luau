@@ -13,6 +13,7 @@ return {
                 "volume",
                 "battery-details",
                 "clock",
+                "privacy",
             },
             widgets = {
                 clock = {
