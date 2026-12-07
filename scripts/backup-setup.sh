@@ -75,10 +75,15 @@ rclone lsd gdrive:backup --config "$conf"
 printf '%s' "$restic_password" >"$work/restic-password"
 stage=".backup-setup-$$"
 rex -S "$host" cp -r "$work" ":$stage"
-rex -S "$host" run --wait --focus=false -- bash -c "
+session="$(rex -S "$host" new "$stage" --keep-open -- bash -c "
   set -e
   sudo install -D -m 600 -o root -g root ~/$stage/rclone.conf /etc/rclone/rclone.conf
   sudo install -D -m 600 -o root -g root ~/$stage/restic-password /etc/restic/password
   rm -rf ~/$stage
-"
+")"
+block="$(rex -S "$host" block list -s "$session" | awk 'NR == 2 { print $2 }')"
+rc=0
+rex -S "$host" wait "$block" || rc=$?
+rex -S "$host" kill "$session" >/dev/null
+[ "$rc" -eq 0 ] || { echo "Install on $host failed with status $rc." >&2; exit "$rc"; }
 echo "Installed /etc/rclone/rclone.conf and /etc/restic/password on $host."
