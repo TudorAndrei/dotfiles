@@ -182,7 +182,6 @@ variants = [{ os = "linux" }]
 "brew:luarocks" = { os = "macos" }
 "brew:mas" = { os = "macos" }
 "brew:mlx-lm" = { os = "macos" }
-"brew:mole" = { os = "macos" }
 "brew:mysql-client" = { os = "macos" }
 "brew:pinentry-mac" = { os = "macos" }
 "brew:postgresql@17" = { os = "macos" }
@@ -220,6 +219,7 @@ variants = [{ os = "linux" }]
 "brew-cask:localsend" = { os = "macos" }
 "brew-cask:love" = { os = "macos" }
 "brew-cask:mactex-no-gui" = { os = "macos" }
+"brew-cask:mole-app" = { os = "macos" }
 "brew-cask:notunes" = { os = "macos" }
 "brew-cask:obs" = { os = "macos" }
 "brew-cask:obsidian" = { os = "macos" }
