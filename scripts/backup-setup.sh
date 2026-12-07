@@ -19,6 +19,15 @@ esac
 export BW_SESSION
 bw sync >/dev/null
 
+remote_cp() {
+  local target="$1" hold rc=0
+  shift
+  hold="$(rex -S "$target" new ".backup-setup-cp-$$" -- sleep 600)"
+  rex -S "$target" cp "$@" || rc=$?
+  rex -S "$target" kill "$hold" >/dev/null
+  return "$rc"
+}
+
 remote_run() {
   local target="$1" label="$2" script="$3" session block rc=0
   session="$(rex -S "$target" new "$label" --keep-open -- bash -c "$script")"
@@ -47,7 +56,7 @@ else
     export_file=".rclone-client-$$.json"
     remote_run "$client_from" ".rclone-client-$$" \
       "umask 077; rclone config dump | jq '.\"$client_remote\" | {client_id, client_secret}' > ~/$export_file"
-    rex -S "$client_from" cp ":$export_file" "$work/client.json"
+    remote_cp "$client_from" ":$export_file" "$work/client.json"
     remote_run "$client_from" ".rclone-client-$$" "rm -f ~/$export_file"
     client_id="$(jq -r .client_id "$work/client.json")"
     client_secret="$(jq -r .client_secret "$work/client.json")"
@@ -99,7 +108,7 @@ rclone lsd gdrive:backup --config "$conf"
 
 printf '%s' "$restic_password" >"$work/restic-password"
 stage=".backup-setup-$$"
-rex -S "$host" cp -r "$work" ":$stage"
+remote_cp "$host" -r "$work" ":$stage"
 remote_run "$host" "$stage" "
   set -e
   sudo install -D -m 600 -o root -g root ~/$stage/rclone.conf /etc/rclone/rclone.conf
