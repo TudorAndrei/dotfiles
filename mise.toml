@@ -172,7 +172,6 @@ variants = [{ os = "linux" }]
 "brew:ghostscript" = { os = "macos" }
 "brew:gnupg" = { os = "macos" }
 "brew:googleworkspace-cli" = { os = "macos" }
-"brew:helm" = { os = "macos" }
 "brew:imagemagick" = { os = "macos" }
 "brew:kind" = { os = "macos" }
 "brew:libimobiledevice" = { os = "macos" }
