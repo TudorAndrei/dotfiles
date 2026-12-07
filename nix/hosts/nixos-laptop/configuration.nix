@@ -16,6 +16,7 @@
     ./readeck.nix
     ./radicale.nix
     ./app-storage.nix
+    ./backup.nix
     ./syncthing.nix
     ./music-assistant.nix
     ./speedtest-wifi.nix
