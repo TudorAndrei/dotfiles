@@ -24,6 +24,11 @@ in
   programs.nh = {
     enable = true;
     flake = "/home/user/dotfiles/nix";
+    clean = {
+      enable = true;
+      dates = "weekly";
+      extraArgs = "--keep 3";
+    };
   };
 
   systemd.user.services.squeezelite = {

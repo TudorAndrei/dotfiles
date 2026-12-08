@@ -90,6 +90,11 @@ in
     enable = true;
     package = unstable.nh;
     flake = "${config.home.homeDirectory}/dotfiles/nix";
+    clean = {
+      enable = true;
+      dates = "weekly";
+      extraArgs = "--keep 3";
+    };
   };
   programs.direnv = {
     enable = true;
