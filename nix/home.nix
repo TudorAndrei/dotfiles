@@ -49,6 +49,7 @@ in
         beam.packages.erlang_29.elixir_1_20
         agent-browser
         chromium
+        claude-code
         cursor-cli
         (writeShellScriptBin "agent" ''exec ${cursor-cli}/bin/cursor-agent "$@"'')
         (callPackage ./pkgs/tokenburnmarket { })
