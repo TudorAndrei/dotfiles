@@ -1,4 +1,9 @@
-{ config, unstable, ... }:
+{
+  config,
+  unstable,
+  claude-code,
+  ...
+}:
 let
   link = path: config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/${path}";
 in
@@ -9,6 +14,7 @@ in
     stateVersion = "26.05";
     packages =
       import ./packages.nix { pkgs = unstable; }
+      ++ [ claude-code ]
       ++ (with unstable; [
         zsh
         mise
@@ -49,7 +55,6 @@ in
         beam.packages.erlang_29.elixir_1_20
         agent-browser
         chromium
-        claude-code
         cursor-cli
         (writeShellScriptBin "agent" ''exec ${cursor-cli}/bin/cursor-agent "$@"'')
         (callPackage ./pkgs/tokenburnmarket { })

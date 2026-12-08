@@ -15,6 +15,8 @@
     cliproxyapi.url = "github:omarcresp/cliproxyapi-flake";
     quadlet-nix.url = "github:SEIAROTg/quadlet-nix";
     cliproxyapi.inputs.nixpkgs.follows = "nixpkgs";
+    claude-code.url = "github:sadjow/claude-code-nix";
+    claude-code.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -46,7 +48,10 @@
         { modules, rex }:
         home-manager.lib.homeManagerConfiguration {
           pkgs = unstable;
-          extraSpecialArgs = { inherit unstable cuda; };
+          extraSpecialArgs = {
+            inherit unstable cuda;
+            claude-code = inputs.claude-code.packages.${system}.default;
+          };
           modules = [
             ./home.nix
             inputs.rex.homeManagerModules.default
