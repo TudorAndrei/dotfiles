@@ -80,7 +80,14 @@
         };
       };
       arbitVmHome = mkHome {
-        modules = [ ];
+        modules = [
+          {
+            xdg.configFile."nix/nix.conf".text = ''
+              extra-substituters = https://claude-code.cachix.org
+              extra-trusted-public-keys = claude-code.cachix.org-1:YeXf2aNu7UTX8Vwrze0za1WEDS+4DuI2kVeWEE4fsRk=
+            '';
+          }
+        ];
         rex = {
           extraListen = [ "tailnet://:7297" ];
           extraArgs = [ "--tailnet-allow-identified" ];
