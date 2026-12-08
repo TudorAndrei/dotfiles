@@ -98,10 +98,6 @@ services:
         ;;
     esac
 
-# Copy ~/Music to Navidrome on nixos-laptop
-music-sync *args:
-    bash "{{scripts}}/sync-music.sh" {{args}}
-
 # Copy the Last.fm API key from Bitwarden to Navidrome on nixos-laptop
 navidrome-lastfm:
     bash "{{scripts}}/navidrome-lastfm.sh"
