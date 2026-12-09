@@ -21,6 +21,14 @@ if [ "$(defaults read com.apple.dock expose-group-apps 2>/dev/null)" != "1" ]; t
 fi
 
 echo ""
+echo "==> Excluding ~/cave from Time Machine and Spotlight..."
+mkdir -p "$HOME/cave"
+touch "$HOME/cave/.metadata_never_index"
+if ! tmutil isexcluded "$HOME/cave" | grep -q '\[Excluded\]'; then
+    tmutil addexclusion "$HOME/cave"
+fi
+
+echo ""
 echo "==> Configuring Rex..."
 defaults write com.superlogical.rex Workspace.animationStyle -string off
 defaults write com.superlogical.rex Workspace.activePaneBorderTransition -string off
@@ -66,6 +74,9 @@ else
     echo "    duti not found, skipping"
 fi
 
+echo ""
+echo "==> NOTE: Add ~/cave to Spotlight's privacy list:"
+echo "    System Settings > Spotlight > Search Privacy > +"
 echo ""
 echo "==> NOTE: Set up opam for OCaml development (needed for ocaml-lsp-server):"
 echo "    opam init"
