@@ -443,7 +443,7 @@ For **Codex**, put this profile in `~/.codex/cliproxy.config.toml` on the
 client laptop:
 
 ```toml
-model = "gpt-6-sol"
+model = "gpt-6.2-sol"
 model_provider = "cliproxy"
 
 [model_providers.cliproxy]

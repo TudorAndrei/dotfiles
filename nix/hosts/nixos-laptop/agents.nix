@@ -30,7 +30,7 @@ let
     lock-after=false
   '';
   codexConfig = (pkgs.formats.toml { }).generate "codex-cliproxy-config.toml" {
-    model = "gpt-6-sol";
+    model = "gpt-6.2-sol";
     model_provider = "cliproxy";
     model_providers.cliproxy = {
       name = "Home CLIProxyAPI";
