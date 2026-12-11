@@ -87,7 +87,7 @@ alias ..='cd ..'
 alias oc="opencode"
 alias cterra='codex -m gpt-5.6-terra'
 alias csol='codex -m gpt-5.6-sol'
-alias castral='codex -m gpt-6-astra -c model_reasoning_effort="low"'
+alias castral='codex -m gpt-6.3-astra -c model_reasoning_effort="low"'
 
 alias copus='claude --model opus'
 alias cfab='claude --model fable'
