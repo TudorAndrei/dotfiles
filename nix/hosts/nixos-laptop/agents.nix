@@ -15,6 +15,7 @@ let
   };
   claudeSettings = (pkgs.formats.json { }).generate "claude-settings.json" {
     apiKeyHelper = "${cliproxyKey}/bin/cliproxy-key";
+    autoMemoryEnabled = false;
     env = {
       ANTHROPIC_BASE_URL = cliproxyUrl;
       CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY = "1";
