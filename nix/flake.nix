@@ -14,6 +14,8 @@
     rex.inputs.nixpkgs.follows = "nixpkgs";
     cliproxyapi.url = "github:omarcresp/cliproxyapi-flake";
     quadlet-nix.url = "github:SEIAROTg/quadlet-nix";
+    # Private repository: fetched over SSH with the GitHub key of the user.
+    ouro.url = "git+ssh://git@github.com/flowcopilot/ouro";
     cliproxyapi.inputs.nixpkgs.follows = "nixpkgs";
     claude-code.url = "github:sadjow/claude-code-nix";
     claude-code.inputs.nixpkgs.follows = "nixpkgs";

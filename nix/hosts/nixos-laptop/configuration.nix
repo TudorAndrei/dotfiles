@@ -14,6 +14,7 @@
     ./navidrome.nix
     ./calibre.nix
     ./readeck.nix
+    ./ouro.nix
     ./radicale.nix
     ./app-storage.nix
     ./backup.nix
