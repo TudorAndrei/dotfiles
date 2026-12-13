@@ -24,6 +24,7 @@
     ./homepage.nix
     ./desktop.nix
     ./agents.nix
+    ./hermes.nix
     ./terminal.nix
     ./android.nix
     ./lg-devmode.nix
