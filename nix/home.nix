@@ -1,8 +1,7 @@
 {
   config,
   unstable,
-  claude-code,
-  codex,
+  llm-agents,
   ...
 }:
 let
@@ -15,10 +14,13 @@ in
     stateVersion = "26.05";
     packages =
       import ./packages.nix { pkgs = unstable; }
-      ++ [
+      ++ (with llm-agents; [
         claude-code
         codex
-      ]
+        cursor-agent
+        agent-browser
+        (unstable.writeShellScriptBin "agent" ''exec ${cursor-agent}/bin/cursor-agent "$@"'')
+      ])
       ++ (with unstable; [
         zsh
         mise
@@ -57,10 +59,7 @@ in
         htop
         beam.packages.erlang_29.erlang
         beam.packages.erlang_29.elixir_1_20
-        agent-browser
         chromium
-        cursor-cli
-        (writeShellScriptBin "agent" ''exec ${cursor-cli}/bin/cursor-agent "$@"'')
         (callPackage ./pkgs/tokenburnmarket { })
       ]);
     activation.zshStateDirs = config.lib.dag.entryAfter [ "writeBoundary" ] ''

@@ -17,11 +17,9 @@
     # Private repository: fetched over SSH with the GitHub key of the user.
     ouro.url = "git+ssh://git@github.com/flowcopilot/ouro";
     cliproxyapi.inputs.nixpkgs.follows = "nixpkgs";
-    claude-code.url = "github:sadjow/claude-code-nix";
-    claude-code.inputs.nixpkgs.follows = "nixpkgs";
-    # nixpkgs lags Codex releases; this flake follows them hourly.
-    codex-cli.url = "github:sadjow/codex-cli-nix";
-    codex-cli.inputs.nixpkgs.follows = "nixpkgs";
+    # AI coding agents, updated daily. Do not make it follow nixpkgs:
+    # cache.numtide.com has builds only for its own nixpkgs pin.
+    llm-agents.url = "github:numtide/llm-agents.nix";
     hermes-agent.url = "github:NousResearch/hermes-agent";
   };
 
@@ -56,8 +54,7 @@
           pkgs = unstable;
           extraSpecialArgs = {
             inherit unstable cuda;
-            claude-code = inputs.claude-code.packages.${system}.default;
-            codex = inputs.codex-cli.packages.${system}.default;
+            llm-agents = inputs.llm-agents.packages.${system};
           };
           modules = [
             ./home.nix
@@ -90,8 +87,8 @@
         modules = [
           {
             xdg.configFile."nix/nix.conf".text = ''
-              extra-substituters = https://claude-code.cachix.org
-              extra-trusted-public-keys = claude-code.cachix.org-1:YeXf2aNu7UTX8Vwrze0za1WEDS+4DuI2kVeWEE4fsRk=
+              extra-substituters = https://cache.numtide.com
+              extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
             '';
           }
         ];

@@ -24,8 +24,7 @@
     useGlobalPkgs = true;
     extraSpecialArgs = {
       inherit unstable;
-      claude-code = inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      codex = inputs.codex-cli.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      llm-agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
     };
     backupFileExtension = "hm-backup";
     users.tudor = {

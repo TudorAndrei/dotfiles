@@ -76,9 +76,9 @@
         "root"
         "@wheel"
       ];
-      extra-substituters = [ "https://claude-code.cachix.org" ];
+      extra-substituters = [ "https://cache.numtide.com" ];
       extra-trusted-public-keys = [
-        "claude-code.cachix.org-1:YeXf2aNu7UTX8Vwrze0za1WEDS+4DuI2kVeWEE4fsRk="
+        "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       ];
       auto-optimise-store = true;
       max-jobs = 2;
