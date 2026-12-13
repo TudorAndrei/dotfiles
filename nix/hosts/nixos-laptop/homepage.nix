@@ -257,6 +257,20 @@ in
             };
           }
           {
+            Ouro = {
+              icon = "mdi-infinity";
+              href = "http://${tailnetHost}:4100/";
+              siteMonitor = "http://127.0.0.1:4000/";
+            };
+          }
+          {
+            Hermes = {
+              icon = "mdi-robot-outline";
+              href = "http://${tailnetHost}:9120/";
+              siteMonitor = "http://127.0.0.1:9120/";
+            };
+          }
+          {
             Readeck = {
               icon = "readeck.png";
               href = "https://readeck.tudorandrei.xyz/";
