@@ -1,20 +1,20 @@
 {
   config,
   inputs,
-  lib,
   pkgs,
   ...
 }:
 let
-  tailnetHost = "nixos-laptop.tail582219.ts.net";
-  # Ouro listens on loopback only. Tailscale Serve gives it an HTTPS name that
-  # only tailnet devices reach: https://nixos-laptop.tail582219.ts.net:4100.
+  # Reach it over the tailnet at http://100.121.29.45:4100.
+  # Ouro listens on loopback only: it refuses to bind a 100.64.0.0/10 address.
+  # A socket proxy on the tailnet IP forwards to it. The firewall trusts
+  # tailscale0, and the tailnet policy admits TCP 4100.
+  tailnetIp = "100.121.29.45";
   webPort = 4000;
-  httpsPort = 4100;
+  tailnetPort = 4100;
   # OURO_OWNER_USERNAME, OURO_OWNER_PASSWORD and OURO_NODE_REGISTRATION_TOKEN.
   # It is a runtime file outside the repo and the Nix store (root, mode 0600).
   envFile = "/var/lib/ouro-secrets/ouro.env";
-  tailscale = lib.getExe config.services.tailscale.package;
 in
 {
   imports = [ inputs.ouro.nixosModules.default ];
@@ -25,28 +25,27 @@ in
     package = inputs.ouro.packages.${pkgs.stdenv.hostPlatform.system}.ouro;
     environmentFile = envFile;
     port = webPort;
-    host = tailnetHost;
-    publicBaseUrl = "https://${tailnetHost}:${toString httpsPort}";
+    # No publicBaseUrl: Ouro then checks the origin against the request host.
+    host = tailnetIp;
   };
 
   systemd.services.ouro.unitConfig.ConditionPathExists = [ envFile ];
 
-  systemd.services.ouro-tailscale-serve = {
-    description = "Serve Ouro over HTTPS on the tailnet";
-    wants = [ "tailscaled.service" ];
-    after = [
-      "tailscaled.service"
-      "ouro.service"
-    ];
-    wantedBy = [ "multi-user.target" ];
+  # FreeBind lets the socket bind before tailscaled assigns the address.
+  systemd.sockets.ouro-tailnet-proxy = {
+    description = "Ouro on the tailnet address";
+    wantedBy = [ "sockets.target" ];
+    listenStreams = [ "${tailnetIp}:${toString tailnetPort}" ];
+    socketConfig.FreeBind = true;
+  };
+
+  systemd.services.ouro-tailnet-proxy = {
+    description = "Forward the tailnet address to Ouro";
+    requires = [ "ouro.service" ];
+    after = [ "ouro.service" ];
     serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      # tailscaled can still be logging in right after boot.
-      Restart = "on-failure";
-      RestartSec = 10;
-      ExecStart = "${tailscale} serve --bg --yes --https=${toString httpsPort} http://127.0.0.1:${toString webPort}";
-      ExecStop = "${tailscale} serve --https=${toString httpsPort} off";
+      ExecStart = "${config.systemd.package}/lib/systemd/systemd-socket-proxyd 127.0.0.1:${toString webPort}";
+      DynamicUser = true;
     };
   };
 }
