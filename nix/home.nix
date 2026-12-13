@@ -2,6 +2,7 @@
   config,
   unstable,
   claude-code,
+  codex,
   ...
 }:
 let
@@ -14,7 +15,10 @@ in
     stateVersion = "26.05";
     packages =
       import ./packages.nix { pkgs = unstable; }
-      ++ [ claude-code ]
+      ++ [
+        claude-code
+        codex
+      ]
       ++ (with unstable; [
         zsh
         mise

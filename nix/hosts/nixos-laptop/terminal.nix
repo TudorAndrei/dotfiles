@@ -25,6 +25,7 @@
     extraSpecialArgs = {
       inherit unstable;
       claude-code = inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      codex = inputs.codex-cli.packages.${pkgs.stdenv.hostPlatform.system}.default;
     };
     backupFileExtension = "hm-backup";
     users.tudor = {

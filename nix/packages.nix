@@ -1,7 +1,6 @@
 { pkgs }:
 [
   pkgs.neovim
-  pkgs.codex
   pkgs.gh
   pkgs.forgejo-cli
   pkgs.just

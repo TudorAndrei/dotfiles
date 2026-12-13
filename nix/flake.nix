@@ -19,6 +19,9 @@
     cliproxyapi.inputs.nixpkgs.follows = "nixpkgs";
     claude-code.url = "github:sadjow/claude-code-nix";
     claude-code.inputs.nixpkgs.follows = "nixpkgs";
+    # nixpkgs lags Codex releases; this flake follows them hourly.
+    codex-cli.url = "github:sadjow/codex-cli-nix";
+    codex-cli.inputs.nixpkgs.follows = "nixpkgs";
     hermes-agent.url = "github:NousResearch/hermes-agent";
   };
 
@@ -54,6 +57,7 @@
           extraSpecialArgs = {
             inherit unstable cuda;
             claude-code = inputs.claude-code.packages.${system}.default;
+            codex = inputs.codex-cli.packages.${system}.default;
           };
           modules = [
             ./home.nix
