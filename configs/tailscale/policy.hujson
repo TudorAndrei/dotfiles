@@ -32,6 +32,7 @@
 				"tcp:8318",
 				"tcp:7297",
 				"tcp:9120",
+				"tcp:4100",
 			],
 		},
 		{
@@ -74,6 +75,7 @@
 				"nixos-laptop:8187",
 				"nixos-laptop:8318",
 				"nixos-laptop:9120",
+				"nixos-laptop:4100",
 				"piticu:22",
 				"parnaie:3389",
 				"phone:443",
@@ -82,6 +84,8 @@
 			"deny": [
 				"nixos-laptop:80",
 				"nixos-laptop:443",
+				"nixos-laptop:4000",
+				"nixos-laptop:4001",
 				"nixos-laptop:5432",
 				"nixos-laptop:35445",
 			],
