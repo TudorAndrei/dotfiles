@@ -258,14 +258,14 @@ in
           }
           {
             Ouro = {
-              icon = "mdi-infinity";
+              icon = "http://${tailnetHost}:4100/icons/ouro-192.png";
               href = "http://${tailnetHost}:4100/";
               siteMonitor = "http://127.0.0.1:4000/";
             };
           }
           {
             Hermes = {
-              icon = "mdi-robot-outline";
+              icon = "sh-hermes-agent.svg";
               href = "http://${tailnetHost}:9120/";
               siteMonitor = "http://127.0.0.1:9120/";
             };
