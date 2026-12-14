@@ -8,11 +8,11 @@
 }:
 buildNpmPackage rec {
   pname = "tokenburnmarket";
-  version = "0.5.0";
+  version = "0.5.1";
   nodejs = nodejs_24;
   src = fetchurl {
     url = "https://registry.npmjs.org/${pname}/-/${pname}-${version}.tgz";
-    hash = "sha256-Q2D5V5s4+fNoSIIDHho3YKWDNQp23POsHSjDnFZTS9c=";
+    hash = "sha256-EqXVThJ3ZnlDlZc8I5Yf56UX9nWBGLRZsc55M5fa4+M=";
   };
   sourceRoot = "package";
   nativeBuildInputs = [ makeWrapper ];
@@ -21,7 +21,7 @@ buildNpmPackage rec {
     mv package.json.new package.json
     cp ${./package-lock.json} package-lock.json
   '';
-  npmDepsHash = "sha256-Vq9/4ePSVwBLGeTg4iIx+nGERJfh2F6cp0vs9i0QmDE=";
+  npmDepsHash = "sha256-VY90ST/++C9OcFP2U1zW+e/5sf8Z895Vv/6CZ59VsYM=";
   dontNpmBuild = true;
   postInstall = ''
     wrapProgram $out/bin/tokenburnmarket --prefix PATH : ${lib.makeBinPath [ nodejs_24 ]}
