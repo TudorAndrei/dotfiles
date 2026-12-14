@@ -122,7 +122,7 @@ in
       disable_tools = ["erlang", "elixir"]
       trusted_config_paths = ["~/.t3/worktrees"]
       # Home Manager installs the tools that mise.toml lists for macOS and Debian.
-      ignored_config_paths = ["~/dotfiles/mise.toml"]
+      ignored_config_paths = ["${config.home.homeDirectory}/dotfiles/mise.toml"]
     '';
   };
 }
