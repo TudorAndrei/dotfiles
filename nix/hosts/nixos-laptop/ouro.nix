@@ -25,6 +25,7 @@ in
     package = inputs.ouro.packages.${pkgs.stdenv.hostPlatform.system}.ouro;
     environmentFile = envFile;
     environment.OURO_ELIXIR_CODE = "true";
+    environment.OURO_CAPABLE_MODEL = "openai_codex:gpt-6.3-astra";
     port = webPort;
     # No publicBaseUrl: Ouro then checks the origin against the request host.
     host = tailnetIp;
