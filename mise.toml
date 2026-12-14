@@ -1,5 +1,5 @@
 [tools]
-bitwarden = "latest"
+"npm:@bitwarden/cli" = "latest"
 "github:simulot/immich-go" = "latest"
 "github:zenbu-labs/terminal-browser" = "latest"
 just = "latest"
