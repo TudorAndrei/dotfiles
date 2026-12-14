@@ -64,6 +64,16 @@ install:
 nix-home:
     nh home switch
 
+# Apply the Home Manager config on hosts that use it
+[private]
+nix:
+    #!/usr/bin/env bash
+    if [[ "{{distro}}" == nixos || ! -x "$HOME/.nix-profile/bin/nh" ]]; then
+      exit 0
+    fi
+    echo "==> Applying Home Manager config..."
+    "$HOME/.nix-profile/bin/nh" home switch "{{dotfiles}}/nix"
+
 # Apply this desktop's Windows WSL settings and Ubuntu Lix daemon budget
 wsl-optimize:
     bash "{{scripts}}/wsl/apply.sh"
@@ -120,7 +130,7 @@ nvim-plugins:
 bootstrap: submodules symlink install macos-defaults services nvim-plugins
 
 # Update submodules, mise tools, system packages and pi extensions
-update: submodules mise packages pi
+update: submodules nix mise packages pi
 
 # Update mise tools and git repos
 mise:
