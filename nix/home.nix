@@ -19,9 +19,14 @@ in
         codex
         cursor-agent
         agent-browser
+        opencode
+        terminal-browser
         (unstable.writeShellScriptBin "agent" ''exec ${cursor-agent}/bin/cursor-agent "$@"'')
       ])
       ++ (with unstable; [
+        bitwarden-cli
+        immich-go
+        ctx7
         zsh
         mise
         starship
