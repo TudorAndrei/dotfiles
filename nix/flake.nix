@@ -1,6 +1,15 @@
 {
   description = "Tudor's Ubuntu/WSL environment and NixOS/Lix homelab";
 
+  # Binary cache for llm-agents.nix. Home Manager also writes it to nix.conf,
+  # but only after a switch, so the first build needs it from here.
+  nixConfig = {
+    extra-substituters = [ "https://cache.numtide.com" ];
+    extra-trusted-public-keys = [
+      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+    ];
+  };
+
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";

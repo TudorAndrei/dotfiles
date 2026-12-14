@@ -72,7 +72,7 @@ nix:
       exit 0
     fi
     echo "==> Applying Home Manager config..."
-    "$HOME/.nix-profile/bin/nh" home switch "{{dotfiles}}/nix"
+    "$HOME/.nix-profile/bin/nh" home switch --accept-flake-config "{{dotfiles}}/nix"
 
 # Apply this desktop's Windows WSL settings and Ubuntu Lix daemon budget
 wsl-optimize:
