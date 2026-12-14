@@ -125,12 +125,20 @@ update: submodules mise packages pi
 # Update mise tools and git repos
 mise:
     #!/usr/bin/env bash
-    echo "==> Updating mise..."
-    mise self-update --yes
+    # Home Manager installs mise and the zsh plugin repos on Nix hosts.
+    if [[ "$(readlink -f "$(command -v mise)")" == /nix/store/* ]]; then
+      nix_managed=1
+    fi
+    if [[ -z "$nix_managed" ]]; then
+      echo "==> Updating mise..."
+      mise self-update --yes
+    fi
     echo "==> Updating mise tools..."
     mise upgrade
-    echo "==> Updating git repos..."
-    mise bootstrap repos update --yes
+    if [[ -z "$nix_managed" ]]; then
+      echo "==> Updating git repos..."
+      mise bootstrap repos update --yes
+    fi
 
 # Update system packages (distro-aware)
 packages:
