@@ -303,11 +303,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797190471,
-        "narHash": "sha256-7SqsLHn8gxRE2X581qR9NrlfY4LMA7TnT2g04Zysht4=",
+        "lastModified": 1797238225,
+        "narHash": "sha256-X4pweSvuVNUks981vb/5n3FTF5Ao3pzQgbaYcSDd9gg=",
         "ref": "refs/heads/main",
-        "rev": "a5161561e4da78aec39adff8844da75c989a247e",
-        "revCount": 1259,
+        "rev": "4439742b65d6b60fd1a1a14714ebb03413f7e642",
+        "revCount": 1261,
         "type": "git",
         "url": "ssh://git@github.com/flowcopilot/ouro"
       },
