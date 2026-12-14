@@ -24,6 +24,7 @@ in
     # Build with the OTP/Elixir and nixpkgs pins that upstream tests.
     package = inputs.ouro.packages.${pkgs.stdenv.hostPlatform.system}.ouro;
     environmentFile = envFile;
+    environment.OURO_ELIXIR_CODE = "true";
     port = webPort;
     # No publicBaseUrl: Ouro then checks the origin against the request host.
     host = tailnetIp;
