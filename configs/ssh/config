@@ -6,7 +6,7 @@ Include ~/.ssh/config.local
 Match originalhost nixos-laptop localnetwork 192.168.0.0/24 exec "nc -z -w 1 192.168.0.244 22 >/dev/null 2>&1"
   HostName 192.168.0.244
 
-Match originalhost pc-win,pc-wsl localnetwork 192.168.0.0/24 exec "nc -z -w 1 192.168.0.86 22 >/dev/null 2>&1"
+Match originalhost pc-win localnetwork 192.168.0.0/24 exec "nc -z -w 1 192.168.0.86 22 >/dev/null 2>&1"
   HostName 192.168.0.86
 
 Host nixos-laptop
@@ -24,13 +24,6 @@ Host pc-win
   HostName 100.70.0.10
   User bralu
   IdentityFile ~/.ssh/parnaie
-
-Host pc-wsl
-  HostName 100.70.0.10
-  User bralu
-  IdentityFile ~/.ssh/parnaie
-  RequestTTY yes
-  RemoteCommand wsl.exe --cd ~
 
 Host *
   IdentityAgent none
