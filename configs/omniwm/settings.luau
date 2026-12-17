@@ -225,7 +225,7 @@ local settings: OmniWMSettings = {
         hyperKeyModifiers = "Control+Option+Shift+Command",
         ipcEnabled = true,
         pausePalettePasteDuringSecureInput = true,
-        preventSleepEnabled = false,
+        preventSleepEnabled = true,
         restoreReopenedAppWindows = false,
         showSecureInputExplanation = true,
         slideWorkspaceSwitches = false,
@@ -1381,7 +1381,6 @@ local settings: OmniWMSettings = {
     statusMenu = {
         hiddenControls = {
             "bordersEnabled",
-            "preventSleepEnabled",
             "workspaceBarEnabled",
         },
         hiddenMenuItems = {
