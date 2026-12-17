@@ -62,19 +62,18 @@ After the first bootstrap:
 3. Set up openrazer-daemon: `sudo gpasswd -a $USER plugdev`
 4. In tmux, press `C-Space I` to install the tmux plugins
 
-## Nix: Ubuntu/WSL and the homelab laptop
+## Nix: Ubuntu and the homelab laptop
 
 Both machines use this repository at `~/dotfiles`:
 
 | Path | Machine and role |
 |------|------------------|
-| `nix/flake.nix`, `nix/home.nix`, `nix/packages.nix` | Ubuntu/WSL management machine: Lix, Home Manager and NH |
+| `nix/flake.nix`, `nix/home.nix`, `nix/packages.nix` | Ubuntu management machine: Lix, Home Manager and NH |
 | `nix/hosts/nixos-laptop/` | Headless NixOS/Lix runtime host: host services, Tailscale and SSH |
 
 One flake at `nix/flake.nix` and one lock file manage both machines:
 
-- `homeConfigurations."tudor@parnaie"`: Ubuntu/WSL desktop Home Manager environment.
-- `homeConfigurations."tudor@arbit-vm"` (andrei-pc): the same environment without ComfyUI and the WSL switches.
+- `homeConfigurations."tudor@arbit-vm"` (andrei-pc): Ubuntu Home Manager environment.
 - `nixosConfigurations.nixos-laptop`: full laptop NixOS system.
 - `packages.x86_64-linux`: management packages and NH.
 
@@ -88,69 +87,6 @@ Apply the management machine's packages and environment:
 
 ```bash
 nh home switch
-```
-
-The WSL desktop has 64 GiB RAM, 20 logical CPUs and an RTX 3080 (10 GiB).
-`just wsl-optimize` copies `configs/wsl/wslconfig` to the Windows user's
-`.wslconfig` and applies the root-owned Ubuntu Lix settings using WSL's
-root-user interoperability. Existing Windows configuration is backed up
-before replacement; edit the repository template to retain custom settings.
-These machine-specific system files use an explicit installer rather than
-mise's user-config symlinks.
-
-Lix allows two concurrent builds with eight threads each, instead of twenty
-builds each requesting twenty threads. Its daemon has lower CPU and I/O
-weight under contention. Unrooted store paths can be collected when free
-space falls below 2 GiB, targeting 8 GiB free; rooted generations remain.
-The client and daemon both load `configs/wsl/nix.custom.conf` (the daemon receives
-a root-owned copy). Reapply with `just wsl-optimize` after changing it.
-
-WSL retains a 32 GiB memory ceiling, all 20 CPUs and 8 GiB swap. Gradual
-idle cache reclamation balances Windows memory recovery with warm Linux
-build caches. Lix changes take effect immediately; Windows WSL changes
-require saving work, running `wsl --shutdown` in Windows, and reopening
-Ubuntu. This terminates every WSL session.
-
-WSL mirrors the Windows network, so it has the tailnet address of the host,
-and it does not stop when idle. `just wsl-optimize` also enables lingering
-for the Ubuntu user and runs `scripts/wsl/windows.ps1`, which installs Rex
-Server on Windows with winget and adds the `rex-wsl` Hyper-V firewall rule.
-That rule admits TCP 7297 only from `piticu` and `nixos-laptop`. The script
-needs an elevated session, such as SSH into Windows as an administrator.
-
-Keep build trees and `/nix` on the Linux filesystem, as this checkout
-already does. GPU access uses the Windows NVIDIA driver through WSL:
-`/usr/lib/wsl/lib/nvidia-smi` works, and a CUDA driver API kernel test on
-the RTX 3080 returned `41 + 1 = 42`. CPU power management and GPU display
-drivers belong to Windows; bare-metal laptop power services are not applied
-inside this VM. Nix-built GPU applications may need their own runtime
-library integration; the CUDA check validates the Ubuntu driver bridge.
-
-Sources: [Microsoft WSL configuration](https://learn.microsoft.com/en-us/windows/wsl/wsl-config),
-[Lix build concurrency](https://docs.lix.systems/manual/lix/stable/advanced-topics/cores-vs-jobs.html),
-[NVIDIA CUDA on WSL](https://docs.nvidia.com/cuda/wsl-user-guide/index.html).
-
-### ComfyUI on the WSL desktop
-
-`nix/comfyui.nix` runs the Nixpkgs `comfyui` package as the `comfyui`
-systemd user service, with ComfyUI-Manager enabled. The package comes from a
-second Nixpkgs instance with `cudaSupport = true`. `configs/wsl/nix.custom.conf`
-adds the `cache.nixos-cuda.org` substituter, so PyTorch with CUDA is
-downloaded and not compiled. The daemon reads a root-owned copy of that file:
-run `just wsl-optimize` before `just nix-home` on a new install, or Lix
-builds PyTorch from source.
-
-The service sets `LD_LIBRARY_PATH=/usr/lib/wsl/lib` to load the Windows
-NVIDIA driver bridge. It listens on `0.0.0.0:8188` and has no
-authentication. Open `http://100.70.0.10:8188/` from a Tailscale device.
-No Hyper-V firewall rule limits the source addresses for this port. Models, custom nodes, inputs and outputs are in
-`~/.local/share/comfyui`. Custom nodes that install Python packages with pip
-cannot write to the Nix store; add those packages to `extraPackages` in
-`nix/comfyui.nix`.
-
-```bash
-systemctl --user status comfyui
-journalctl --user -u comfyui -f
 ```
 
 The laptop uses the system `programs.nh` with the flake at
