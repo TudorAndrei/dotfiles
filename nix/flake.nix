@@ -1,5 +1,5 @@
 {
-  description = "Tudor's Ubuntu/WSL environment and NixOS/Lix homelab";
+  description = "Tudor's Ubuntu Home Manager environment and NixOS/Lix homelab";
 
   # Binary cache for llm-agents.nix. Home Manager also writes it to nix.conf,
   # but only after a switch, so the first build needs it from here.
@@ -50,19 +50,12 @@
           android_sdk.accept_license = true;
         };
       };
-      cuda = import nixpkgs {
-        inherit system;
-        config = {
-          allowUnfree = true;
-          cudaSupport = true;
-        };
-      };
       mkHome =
         { modules, rex }:
         home-manager.lib.homeManagerConfiguration {
           pkgs = unstable;
           extraSpecialArgs = {
-            inherit unstable cuda;
+            inherit unstable;
             llm-agents = inputs.llm-agents.packages.${system};
           };
           modules = [
@@ -78,20 +71,6 @@
           ]
           ++ modules;
         };
-      desktopHome = mkHome {
-        modules = [
-          ./comfyui.nix
-          ./wsl-switches.nix
-        ];
-        rex = {
-          extraListen = [ "http://100.70.0.10:7297" ];
-          tailscale = {
-            enable = true;
-            hostname = "pc-wsl";
-          };
-          allowAnonymous = true;
-        };
-      };
       arbitVmHome = mkHome {
         modules = [
           {
@@ -132,7 +111,6 @@
             touch $out
           '';
       homeConfigurations = {
-        "tudor@parnaie" = desktopHome;
         "tudor@arbit-vm" = arbitVmHome;
         "user@rpi" = home-manager-stable.lib.homeManagerConfiguration {
           pkgs = import nixpkgs-stable {
