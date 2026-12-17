@@ -60,7 +60,7 @@ install:
       fi
     fi
 
-# Apply the Ubuntu/WSL Home Manager environment through NH
+# Apply the Ubuntu Home Manager environment through NH
 nix-home:
     nh home switch
 
@@ -73,10 +73,6 @@ nix:
     fi
     echo "==> Applying Home Manager config..."
     "$HOME/.nix-profile/bin/nh" home switch --accept-flake-config "{{dotfiles}}/nix"
-
-# Apply this desktop's Windows WSL settings and Ubuntu Lix daemon budget
-wsl-optimize:
-    bash "{{scripts}}/wsl/apply.sh"
 
 # Apply macOS user defaults
 macos-defaults:
