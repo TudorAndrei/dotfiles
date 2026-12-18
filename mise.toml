@@ -99,6 +99,11 @@ source = "configs/omniwm/shell/shell.luau"
 mode = "symlink"
 variants = [{ os = "macos" }]
 
+[dotfiles."~/.config/omniwm/shell/lefty"]
+source = "configs/omniwm/shell/lefty"
+mode = "symlink"
+variants = [{ os = "macos" }]
+
 [dotfiles."~/.config/omniwm/shell/widgets"]
 source = "configs/omniwm/shell/widgets"
 mode = "symlink"

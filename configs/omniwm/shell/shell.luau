@@ -1,4 +1,5 @@
 return {
+    profile = "lefty",
     profiles = {
         default = {
             center = {},
@@ -22,6 +23,12 @@ return {
             },
             workspaceBar = {
                 fullWidth = false,
+            },
+        },
+        lefty = {
+            theme = "lefty-dark",
+            workspaceBar = {
+                solidBlackBackground = true,
             },
         },
     },
