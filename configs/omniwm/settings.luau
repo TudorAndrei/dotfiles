@@ -680,19 +680,19 @@ local settings: OmniWMSettings = {
             id = "moveWorkspaceToMonitor.down",
         },
         {
-            binding = "Unassigned",
+            binding = "Control+Option+Command+Left Arrow",
             id = "moveWindowToMonitor.left",
         },
         {
-            binding = "Unassigned",
+            binding = "Control+Option+Command+Right Arrow",
             id = "moveWindowToMonitor.right",
         },
         {
-            binding = "Unassigned",
+            binding = "Control+Option+Command+Up Arrow",
             id = "moveWindowToMonitor.up",
         },
         {
-            binding = "Unassigned",
+            binding = "Control+Option+Command+Down Arrow",
             id = "moveWindowToMonitor.down",
         },
         {
@@ -1277,6 +1277,22 @@ local settings: OmniWMSettings = {
     monitorGapOverrides = {},
     monitorNiriOverrides = {},
     monitorOrientationOverrides = {},
+    monitors = {
+        ranking = {
+            {
+                displayUUID = "CFA14605-BFDF-4CE5-A0E1-C530412347F8",
+                name = "DELL P2723DE (2)",
+            },
+            {
+                displayUUID = "B2FD1A9D-2B4C-4C49-8352-16E737512D89",
+                name = "DELL P2723DE (1)",
+            },
+            {
+                displayUUID = "37D8832A-2D66-02CA-B9F7-8F30A301B230",
+                name = "Built-in Retina Display",
+            },
+        },
+    },
     mouseWarp = {
         constrainToArrangement = false,
         crossingAlignment = "proportional",
@@ -1483,7 +1499,7 @@ local settings: OmniWMSettings = {
             id = "5953F2BF-A378-4266-91B2-287174C4FA4D",
             layoutType = "dwindle",
             monitorAssignment = {
-                type = "main",
+                type = "secondary",
             },
             name = "6",
         },
@@ -1491,7 +1507,7 @@ local settings: OmniWMSettings = {
             id = "A7D5E104-6985-4516-8ED5-07F144F2A33D",
             layoutType = "dwindle",
             monitorAssignment = {
-                type = "main",
+                type = "secondary",
             },
             name = "7",
         },
@@ -1499,7 +1515,7 @@ local settings: OmniWMSettings = {
             id = "0E18F6B0-345A-4078-8B21-33641F07A861",
             layoutType = "dwindle",
             monitorAssignment = {
-                type = "main",
+                type = "secondary",
             },
             name = "8",
         },
@@ -1515,7 +1531,7 @@ local settings: OmniWMSettings = {
             id = "4F2C2CC7-5ECA-4B23-A6C7-1FC540DB15DB",
             layoutType = "dwindle",
             monitorAssignment = {
-                type = "secondary",
+                type = "tertiary",
             },
             name = "10",
         },
