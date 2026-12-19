@@ -170,9 +170,6 @@ HISTFILE="$HOME/.local/state/zsh/history"
 HISTSIZE=10000
 SAVEHIST=10000
 
-if [[ "$ZSH_PROF" == "1" ]]; then
-    zprof
-fi
 # Create local tmux session for dev or main same as worktree setup
 flowmux() {
   local session="$(git rev-parse --abbrev-ref HEAD | tr '/' '-')"
@@ -192,8 +189,10 @@ flowmux() {
 export GPG_TTY=$(tty)
 
 # Give mise (and other tools) a GitHub token for higher API rate limits
-if command -v gh >/dev/null 2>&1; then
-  export GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)}"
+# (deferred: gh is slow to start)
+if [[ -z "$GITHUB_TOKEN" ]] && command -v gh >/dev/null 2>&1; then
+  _load_github_token() { export GITHUB_TOKEN="$(gh auth token 2>/dev/null)"; }
+  zsh-defer _load_github_token
 fi
 
 # Hide Homebrew environment hints
@@ -217,3 +216,8 @@ cf() {
     command cf "$@"
   )
 }
+
+# Keep this block last, so that the profile includes all of this file.
+if [[ "$ZSH_PROF" == "1" ]]; then
+    zprof
+fi
