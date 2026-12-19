@@ -7,7 +7,6 @@
   pkgs.nodejs
   pkgs.jq
   pkgs.fzf
-  pkgs.worktrunk
   pkgs.cargo
   pkgs.rustc
   pkgs.stdenv.cc

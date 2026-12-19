@@ -187,24 +187,6 @@ flowmux() {
   fi
 }
 
-# Create worktree from dev and attach to tmux session
-WT_TMUX_EXEC='S=wt-{{ branch | sanitize }}; while ! tmux has-session -t "$S" 2>/dev/null; do sleep 0.2; done; if [ -n "$TMUX" ]; then tmux switch-client -t "$S" 2>/dev/null || tmux attach -t "$S"; else tmux attach -t "$S"; fi'
-
-wtsw() {
-  wt switch --create "$1" --base dev --no-cd -x "$WT_TMUX_EXEC"
-}
-
-# Attach to current worktree's tmux session (dev-servers window)
-wtdev() {
-  local session="wt-$(git rev-parse --abbrev-ref HEAD | tr '/' '-')"
-  tmux select-window -t "$session:dev-servers" 2>/dev/null
-  tmux attach -t "$session"
-}
-
-wtrm() {
-  wt remove "$1" --force -D
-}
-
 [ -z "$SSH_AUTH_SOCK" ] && [ -n "$XDG_RUNTIME_DIR" ] && export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 
 export GPG_TTY=$(tty)
@@ -213,8 +195,6 @@ export GPG_TTY=$(tty)
 if command -v gh >/dev/null 2>&1; then
   export GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)}"
 fi
-
-if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 
 # Hide Homebrew environment hints
 export HOMEBREW_NO_ENV_HINTS=1
