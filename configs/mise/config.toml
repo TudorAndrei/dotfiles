@@ -50,7 +50,7 @@ typst = "latest"
 cloudflare-cf = "latest"
 "github:fosrl/cli" = { version = "latest", bin = "pangolin" }
 "github:TudorAndrei/ste-cli" = "latest"
-"npm:tokenburnmarket" = "latest"
+"npm:tokenburnmarket" = { version = "latest", allow_low_downloads = true, trust_policy_excludes = ["tokenburnmarket@0.7.1"] }
 "github:TudorAndrei/muzik" = { version = "latest", matching = "muzik-cli" }
 "github:Ovyerus/bandsnatch" = "latest"
 "npm:likec4" = "latest"
