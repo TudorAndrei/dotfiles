@@ -20,11 +20,10 @@ in
       ++ (with llm-agents; [
         claude-code
         codex
-        cursor-agent
+        grok
         agent-browser
         opencode
         terminal-browser
-        (unstable.writeShellScriptBin "agent" ''exec ${cursor-agent}/bin/cursor-agent "$@"'')
       ])
       ++ (with unstable; [
         bitwarden-cli
