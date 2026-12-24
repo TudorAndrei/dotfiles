@@ -86,6 +86,19 @@ bash -n scripts/bootstrap.sh
 - Tab size: 4 spaces
 - LazyVim picker: snacks
 
+## Commands That Need a Password
+
+When a command needs the user's password (`sudo`, an SSH login, or another
+prompt), do not give the user the command to run. Open a Rex block that runs it,
+and tell the user which password to enter:
+
+```bash
+rex split --label "sudo: HOST" --keep-open -- ssh -t HOST 'sudo COMMAND'
+```
+
+For the local machine, omit `ssh -t HOST`. Then use `rex capture -b BLOCK` to
+make sure that the prompt shows, and to read the result.
+
 ## Common Tasks
 
 ### Adding a New Config
