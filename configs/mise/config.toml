@@ -60,6 +60,7 @@ rclone = "latest"
 "github:DeepanshuMishraa/leaf" = "latest"
 "github:jdx/mr-boxington" = "latest"
 "forgejo:forgejo-contrib/forgejo-cli" = { version = "latest", os = ["linux"] }
+"github:dmtrKovalenko/fff" = { version = "0.12.0", asset_pattern = "fff-mcp-x86_64-unknown-linux-musl", bin = "fff-mcp" }
 
 [settings]
 auto_update = true
