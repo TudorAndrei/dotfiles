@@ -2,6 +2,7 @@
   inputs,
   lib,
   pkgs,
+  unstable,
   ...
 }:
 let
@@ -44,6 +45,10 @@ in
           api_mode = "codex_responses";
           key_cmd = "${pkgs.coreutils}/bin/cat ${cliproxyKeyFile}";
         };
+
+        # Hermes downloads a generic Linux Chromium that cannot find its shared
+        # libraries on NixOS. Use the Nixpkgs build instead.
+        browser.executable_path = lib.getExe unstable.chromium;
 
         # The firewall opens this port only on tailscale0 (a trusted
         # interface), like Homepage. A non-loopback bind turns on the
