@@ -67,7 +67,6 @@ in
         beam.packages.erlang_29.erlang
         beam.packages.erlang_29.elixir_1_20
         chromium
-        (callPackage ./pkgs/tokenburnmarket { })
       ]);
     activation.zshStateDirs = config.lib.dag.entryAfter [ "writeBoundary" ] ''
       run mkdir -p -m 0700 "$HOME/.local/state/zsh" "$HOME/.local/share/zsh"

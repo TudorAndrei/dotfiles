@@ -89,7 +89,6 @@
     {
       packages.${system} = {
         inherit (unstable) nh;
-        tokenburnmarket = unstable.callPackage ./pkgs/tokenburnmarket { };
         default = unstable.buildEnv {
           name = "tudor-packages";
           paths = import ./packages.nix { pkgs = unstable; };

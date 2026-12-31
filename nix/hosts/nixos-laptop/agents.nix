@@ -86,7 +86,6 @@ in
     imagemagick
     cliproxyKey
     libsecret
-    (unstable.callPackage ../../pkgs/tokenburnmarket { })
   ];
 
   systemd = {
